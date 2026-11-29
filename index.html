@@ -950,7 +950,7 @@
       const USERNAME_DOMAIN = '@dvk.local';
 
       // Öffentlicher VAPID-Schlüssel für Web-Push (einmalig generieren & hier eintragen)
-      const VAPID_PUBLIC_KEY = 'BCj-1i9GG0rX9BYdUTAfUQ_TFHcABz_VWpeTz0jpqZBkd4ZDS5Pjlwav23Bqolm7n_h1jbmfe4wYZlRhkimWlsI';
+      const VAPID_PUBLIC_KEY = 'HIER_DEINEN_VAPID_PUBLIC_KEY_EINTRAGEN';
 
       const THEME_STORAGE_KEY = 'dvk_kalender_theme';
       const DARTRAUM_NAME = 'Dartraum Kirchschlag';
@@ -1862,7 +1862,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       /* ----------------------------------------------------------------------
          TOAST-MELDUNG & LIGHTBOX
          ---------------------------------------------------------------------- */
-      function showToast(message) {
+      function showToast(message, durationMs = 2800) {
         els.toast.textContent = message;
         els.toast.classList.remove('opacity-0', 'pointer-events-none');
         els.toast.classList.add('opacity-100');
@@ -1870,7 +1870,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         state.toastTimer = setTimeout(() => {
           els.toast.classList.add('opacity-0', 'pointer-events-none');
           els.toast.classList.remove('opacity-100');
-        }, 2800);
+        }, durationMs);
       }
 
       function openLightbox(url, title) {
@@ -2041,7 +2041,11 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       async function triggerWebPushNotification(title, body) {
         if (!supabaseClient || !state.captainMode) return;
         try {
+          const { data: sessionData } = await supabaseClient.auth.getSession();
+          const accessToken = sessionData?.session?.access_token;
+
           const { data, error } = await supabaseClient.functions.invoke('send-push', {
+            headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
             body: {
               title,
               body,
@@ -2049,24 +2053,43 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             }
           });
           if (error) {
-            console.warn('Push-Versand Fehler:', error);
-            showToast('Push-Fehler: ' + (error.message || 'Edge Function send-push nicht erreichbar'));
+            let detail = error.message || 'Edge Function send-push nicht erreichbar';
+            try {
+              if (error.context && typeof error.context.text === 'function') {
+                const status = error.context.status ? `HTTP ${error.context.status}: ` : '';
+                const rawText = await error.context.text();
+                if (rawText) {
+                  try {
+                    const parsed = JSON.parse(rawText);
+                    detail = status + (parsed.error || parsed.message || parsed.msg || rawText);
+                  } catch (_parseErr) {
+                    detail = status + rawText.slice(0, 180);
+                  }
+                } else if (status) {
+                  detail = status + detail;
+                }
+              }
+            } catch (_readErr) {
+              // Fallback auf error.message
+            }
+            console.warn('Push-Versand Fehler:', detail, error);
+            showToast('Push-Fehler – ' + detail, 6500);
             return;
           }
           if (data?.error) {
             console.warn('Push-Server Fehler:', data.error);
-            showToast('Push-Server Fehler: ' + data.error);
+            showToast('Push-Server Fehler: ' + data.error, 6500);
             return;
           }
           const sentCount = typeof data?.sent === 'number' ? data.sent : 0;
           if (sentCount > 0) {
-            showToast(`🔔 Push an ${sentCount} ${sentCount === 1 ? 'Gerät' : 'Geräte'} gesendet`);
+            showToast(`🔔 Push an ${sentCount} ${sentCount === 1 ? 'Gerät' : 'Geräte'} gesendet`, 3500);
           } else {
-            showToast('Push: 0 Geräte erreicht (Abo/VAPID-Keys prüfen)');
+            showToast('Push: 0 Geräte erreicht (Abo/VAPID-Keys prüfen)', 5000);
           }
         } catch (err) {
           console.warn('Push-Edge-Function nicht erreichbar:', err?.message || err);
-          showToast('Push nicht erreichbar: ' + (err?.message || 'Edge Function prüfen'));
+          showToast('Push nicht erreichbar: ' + (err?.message || 'Edge Function prüfen'), 6500);
         }
       }
 
