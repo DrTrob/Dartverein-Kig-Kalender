@@ -1,17 +1,15 @@
-self.addEventListener('push', (event) => {
-  const data = event.data ? event.data.json() : {};
-  const title = data.title || 'Dartverein Kirchschlag';
-  const options = {
-    body: data.body || 'Es gibt eine Neuigkeit im Vereinskalender.',
-    icon: './DV_KIG LOGO_NEU.jpg',
-    badge: './DV_KIG LOGO_NEU.jpg',
-    data: { url: data.url || './' }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || './';
-  event.waitUntil(clients.openWindow(targetUrl));
+  const targetUrl = new URL(event.notification.data?.url || './', self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          client.postMessage({ type: 'OPEN_EVENT_URL', url: targetUrl });
+          return client.focus();
+        }
+      }
+      return clients.openWindow(targetUrl);
+    })
+  );
 });
