@@ -254,6 +254,14 @@
         </button>
         <button
           type="button"
+          id="testPushBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-600/40 bg-white/80 hover:bg-white text-emerald-900 dark:bg-emerald-900/60 dark:hover:bg-emerald-800/80 dark:text-emerald-100 text-xs sm:text-sm font-bold transition-colors disabled:opacity-60"
+          title="Sendet eine Test-Benachrichtigung an alle angemeldeten Geräte"
+        >
+          <span>🔔 Test-Push</span>
+        </button>
+        <button
+          type="button"
           id="logoutCaptainBtn"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white dark:bg-zinc-900/70 dark:hover:bg-zinc-800 border border-emerald-700/50 text-xs sm:text-sm font-semibold transition-colors"
         >
@@ -942,7 +950,7 @@
       const USERNAME_DOMAIN = '@dvk.local';
 
       // Öffentlicher VAPID-Schlüssel für Web-Push (einmalig generieren & hier eintragen)
-      const VAPID_PUBLIC_KEY = 'BCj-1i9GG0rX9BYdUTAfUQ_TFHcABz_VWpeTz0jpqZBkd4ZDS5Pjlwav23Bqolm7n_h1jbmfe4wYZlRhkimWlsI';
+      const VAPID_PUBLIC_KEY = 'HIER_DEINEN_VAPID_PUBLIC_KEY_EINTRAGEN';
 
       const THEME_STORAGE_KEY = 'dvk_kalender_theme';
       const DARTRAUM_NAME = 'Dartraum Kirchschlag';
@@ -1739,6 +1747,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         captainUserEmail: document.getElementById('captainUserEmail'),
         newEventBtn: document.getElementById('newEventBtn'),
         bannerNewMemberBtn: document.getElementById('bannerNewMemberBtn'),
+        testPushBtn: document.getElementById('testPushBtn'),
         logoutCaptainBtn: document.getElementById('logoutCaptainBtn'),
         supabaseNoticeBanner: document.getElementById('supabaseNoticeBanner'),
         nextBirthdayBanner: document.getElementById('nextBirthdayBanner'),
@@ -2032,7 +2041,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       async function triggerWebPushNotification(title, body) {
         if (!supabaseClient || !state.captainMode) return;
         try {
-          const { error } = await supabaseClient.functions.invoke('send-push', {
+          const { data, error } = await supabaseClient.functions.invoke('send-push', {
             body: {
               title,
               body,
@@ -2040,10 +2049,24 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             }
           });
           if (error) {
-            console.warn('Push-Versand Hinweis:', error.message || error);
+            console.warn('Push-Versand Fehler:', error);
+            showToast('Push-Fehler: ' + (error.message || 'Edge Function send-push nicht erreichbar'));
+            return;
+          }
+          if (data?.error) {
+            console.warn('Push-Server Fehler:', data.error);
+            showToast('Push-Server Fehler: ' + data.error);
+            return;
+          }
+          const sentCount = typeof data?.sent === 'number' ? data.sent : 0;
+          if (sentCount > 0) {
+            showToast(`🔔 Push an ${sentCount} ${sentCount === 1 ? 'Gerät' : 'Geräte'} gesendet`);
+          } else {
+            showToast('Push: 0 Geräte erreicht (Abo/VAPID-Keys prüfen)');
           }
         } catch (err) {
           console.warn('Push-Edge-Function nicht erreichbar:', err?.message || err);
+          showToast('Push nicht erreichbar: ' + (err?.message || 'Edge Function prüfen'));
         }
       }
 
@@ -3429,6 +3452,19 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
 
       els.pushToggleBtn.addEventListener('click', togglePushSubscription);
 
+      if (els.testPushBtn) {
+        els.testPushBtn.addEventListener('click', async () => {
+          els.testPushBtn.disabled = true;
+          els.testPushBtn.textContent = 'Sendet …';
+          await triggerWebPushNotification(
+            '🎯 Test-Meldung (DVK)',
+            'Push-Benachrichtigungen funktionieren einwandfrei!'
+          );
+          els.testPushBtn.disabled = false;
+          els.testPushBtn.textContent = '🔔 Test-Push';
+        });
+      }
+
       els.viewListBtn.addEventListener('click', () => {
         state.view = 'list';
         renderAll();
@@ -3516,7 +3552,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         renderWeekView();
       });
 
-      // Globaler Lightbox-Klick-Handler (Liste, Woche, Monat, Header & Detail-Modal)
+      // Globaler Lightbox-Klick-Handler (Liste, Woche, Monat & Detail-Modal)
       document.addEventListener('click', (e) => {
         const lightboxTrigger = e.target.closest('[data-open-lightbox]');
         if (lightboxTrigger) {
