@@ -1,0 +1,15 @@
+{
+  "name": "Dartverein Kirchschlag – Vereinskalender",
+  "short_name": "DVK Kalender",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "DV_KIG LOGO_NEU.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
