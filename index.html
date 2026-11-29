@@ -5,18 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dartverein Kirchschlag – Vereinskalender</title>
 
-  <!-- Web-App-Manifest (erforderlich für Web-Push & Installation) -->
-  <link rel="manifest" href="manifest.json" />
-
-  <!-- App-Modus am Handy (PWA / Home-Bildschirm für iOS & Android) -->
-  <meta name="application-name" content="DVK Kalender" />
-  <meta name="apple-mobile-web-app-title" content="DVK Kalender" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- PWA / Handy App-Modus -->
   <meta name="theme-color" content="#09090b" />
-
-  <!-- Vereinslogo als Browser-Favicon & Handy-App-Icon -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DVK Kalender" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="DV_KIG LOGO_NEU.jpg" />
   <link rel="apple-touch-icon" href="DV_KIG LOGO_NEU.jpg" />
 
@@ -147,7 +142,7 @@
             class="w-full h-full object-cover"
             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
           />
-          <!-- Fallback-Emblem (falls DV_KIG LOGO_NEU.jpg in der Vorschau noch nicht lokal liegt) -->
+          <!-- Fallback-Emblem für die Vorschau -->
           <svg class="hidden w-9 h-9 text-white" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="32" cy="32" r="28"></circle>
             <circle cx="32" cy="32" r="21" stroke-opacity="0.55"></circle>
@@ -168,7 +163,7 @@
         </div>
       </div>
 
-      <!-- Aktionen: Ansicht, Theme-Umschalter & Kapitäns-Login -->
+      <!-- Aktionen: Ansicht, Push, Theme-Umschalter & Kapitäns-Login -->
       <div class="flex flex-wrap items-center gap-2">
         <!-- 4-fach Ansicht-Umschalter -->
         <div class="inline-flex flex-wrap rounded-xl p-1 theme-surface-2 border theme-border">
@@ -186,18 +181,14 @@
           </button>
         </div>
 
-        <!-- Push-Benachrichtigungen Umschalter -->
+        <!-- Handy-Push-Benachrichtigungen Button -->
         <button
           type="button"
           id="pushToggleBtn"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border theme-btn-neutral text-xs sm:text-sm font-semibold transition-all shrink-0"
-          title="Handy-Benachrichtigungen bei Änderungen aktivieren"
-          aria-label="Benachrichtigungen umschalten"
+          title="Handy-Benachrichtigungen bei Änderungen aktivieren oder deaktivieren"
         >
-          <svg id="pushToggleIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
+          <span id="pushToggleIcon">🔔</span>
           <span id="pushToggleLabel" class="hidden sm:inline">Push</span>
         </button>
 
@@ -255,10 +246,10 @@
         <button
           type="button"
           id="testPushBtn"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-600/40 bg-white/80 hover:bg-white text-emerald-900 dark:bg-emerald-900/60 dark:hover:bg-emerald-800/80 dark:text-emerald-100 text-xs sm:text-sm font-bold transition-colors disabled:opacity-60"
-          title="Sendet eine Test-Benachrichtigung an alle angemeldeten Geräte"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-600/40 bg-white/80 hover:bg-white text-emerald-900 dark:bg-emerald-900/60 dark:hover:bg-emerald-800/80 dark:text-emerald-100 text-xs sm:text-sm font-semibold transition-colors"
+          title="Test-Benachrichtigung an alle abonnierten Handys senden"
         >
-          <span>🔔 Test-Push</span>
+          🔔 Test-Push
         </button>
         <button
           type="button"
@@ -608,7 +599,7 @@
             </div>
           </div>
 
-          <!-- ERGEBNIS (OPTIONAL – NUR KAPITÄNE) -->
+          <!-- ERGEBNIS (OPTIONAL, z. B. 12:8) -->
           <div class="rounded-xl theme-surface-2 border theme-border p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="block text-xs font-bold uppercase tracking-wide theme-text-secondary">
@@ -622,39 +613,34 @@
                 Ergebnis leeren
               </button>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-              <div class="flex items-center gap-2">
-                <div class="w-24">
-                  <label for="scoreOwnInput" class="block text-[10px] font-bold uppercase tracking-wide theme-text-muted mb-1">Wir</label>
-                  <input
-                    type="number"
-                    id="scoreOwnInput"
-                    min="0"
-                    max="999"
-                    inputmode="numeric"
-                    placeholder="12"
-                    class="w-full px-3 py-2 rounded-xl border theme-input text-center text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-                <span class="text-xl font-black theme-text-muted pt-4">:</span>
-                <div class="w-24">
-                  <label for="scoreOppInput" class="block text-[10px] font-bold uppercase tracking-wide theme-text-muted mb-1">Gegner</label>
-                  <input
-                    type="number"
-                    id="scoreOppInput"
-                    min="0"
-                    max="999"
-                    inputmode="numeric"
-                    placeholder="8"
-                    class="w-full px-3 py-2 rounded-xl border theme-input text-center text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
+            <div class="flex items-center gap-2.5">
+              <div class="flex-1">
+                <label for="scoreHomeInput" class="block text-[11px] font-bold theme-text-muted mb-1">Wir (DVK)</label>
+                <input
+                  type="number"
+                  id="scoreHomeInput"
+                  min="0"
+                  max="99"
+                  inputmode="numeric"
+                  placeholder="z. B. 12"
+                  class="w-full px-3.5 py-2 rounded-xl border theme-input text-center text-base font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
               </div>
-              <div id="scoreLivePreview" class="hidden pt-4"></div>
+              <span class="text-xl font-black theme-text-secondary pt-5">:</span>
+              <div class="flex-1">
+                <label for="scoreAwayInput" class="block text-[11px] font-bold theme-text-muted mb-1">Gegner</label>
+                <input
+                  type="number"
+                  id="scoreAwayInput"
+                  min="0"
+                  max="99"
+                  inputmode="numeric"
+                  placeholder="z. B. 8"
+                  class="w-full px-3.5 py-2 rounded-xl border theme-input text-center text-base font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
             </div>
-            <p class="text-[11px] theme-text-muted leading-snug">
-              Gewonnen, Verloren oder Unentschieden wird automatisch aus eurer Punktzahl berechnet.
-            </p>
+            <div id="scorePreviewHint" class="hidden text-xs font-bold"></div>
           </div>
 
           <!-- SPIELBERICHT-FOTO (OPTIONAL) -->
@@ -697,16 +683,11 @@
             <textarea id="notesInput" rows="3" placeholder="Treffpunkt, Nenngeld, Hinweise für Spieler …" class="w-full px-3.5 py-2.5 rounded-xl border theme-input text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
           </div>
 
-          <!-- Push-Benachrichtigung beim Speichern auslösen -->
-          <div class="rounded-xl theme-surface-2 border theme-border p-3.5">
-            <label class="inline-flex items-start gap-2.5 cursor-pointer select-none text-xs sm:text-sm font-semibold theme-text">
-              <input type="checkbox" id="sendPushCheckbox" class="w-4 h-4 mt-0.5 rounded border-zinc-500 text-emerald-600 focus:ring-emerald-500 shrink-0" checked />
-              <span>
-                🔔 Push-Meldung an alle Mitglieder senden
-                <span class="block text-[11px] font-normal theme-text-muted mt-0.5">
-                  Sendet sofort eine Handy-Meldung (bei kleinen Tippfehler-Korrekturen einfach abhaken).
-                </span>
-              </span>
+          <!-- Push-Benachrichtigung beim Speichern senden -->
+          <div class="rounded-xl theme-surface-2 border theme-border px-3.5 py-2.5">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs sm:text-sm font-semibold theme-text">
+              <input type="checkbox" id="sendPushCheckbox" class="w-4 h-4 rounded border-zinc-500 text-emerald-600 focus:ring-emerald-500" checked />
+              <span>🔔 Push-Meldung an alle abonnierten Handys senden</span>
             </label>
           </div>
         </div>
@@ -724,7 +705,7 @@
   </div>
 
   <!-- ======================================================================
-       MODAL 3: KAPITÄNS-LOGIN (BENUTZERNAME & PASSWORT)
+       MODAL 3: KAPITÄNS-LOGIN (BENUTZERNAME ODER E-MAIL & PASSWORT)
        ====================================================================== -->
   <div id="loginModal" class="fixed inset-0 z-50 theme-backdrop backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="theme-surface border theme-border-strong rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-modal">
@@ -760,14 +741,14 @@
           <div id="loginErrorBox" class="hidden rounded-xl bg-red-50 border border-red-300 text-red-800 dark:bg-red-950/80 dark:border-red-700/80 dark:text-red-200 px-3 py-2 text-xs font-semibold leading-relaxed"></div>
           <div>
             <label for="loginEmailInput" class="block text-xs font-bold uppercase tracking-wide theme-text-secondary mb-1">Benutzername oder E-Mail</label>
-            <input type="text" id="loginEmailInput" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="z. B. max oder kapitaen@..." class="w-full px-3.5 py-2.5 rounded-xl border theme-input text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            <input type="text" id="loginEmailInput" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="z. B. roland" class="w-full px-3.5 py-2.5 rounded-xl border theme-input text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
           </div>
           <div>
             <label for="loginPasswordInput" class="block text-xs font-bold uppercase tracking-wide theme-text-secondary mb-1">Passwort</label>
             <input type="password" id="loginPasswordInput" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border theme-input text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
           </div>
           <p class="text-xs theme-text-muted leading-relaxed">
-            Melde dich mit deinem Kapitäns-Zugang an, um Termine, Ergebnisse, Spielbericht-Fotos und Mitglieder zu verwalten.
+            Melde dich mit deinem Kapitäns-Benutzernamen (z. B. <strong class="theme-text">roland</strong>) oder deiner E-Mail-Adresse an.
           </p>
         </div>
         <div class="px-5 py-3.5 theme-surface-2 border-t theme-border flex items-center justify-end gap-2">
@@ -932,28 +913,28 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
   <!-- ======================================================================
-       JAVASCRIPT – ANWENDUNGSLOGIK, SUPABASE, STORAGE, REALTIME & THEME
+       JAVASCRIPT – ANWENDUNGSLOGIK, SUPABASE, STORAGE, PUSH & THEME
        ====================================================================== -->
   <script>
     (function () {
       'use strict';
 
       /* ----------------------------------------------------------------------
-         SUPABASE-KONFIGURATION
+         SUPABASE- & WEB-PUSH-KONFIGURATION
          ---------------------------------------------------------------------- */
       const SUPABASE_URL = 'https://zvggfmtbcaylocylhqqc.supabase.co';
       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2Z2dmbXRiY2F5bG9jeWxocXFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxODk3MjcsImV4cCI6MjExMDc2NTcyN30.vhWkSvCJ_QihJ9HTMyKKu5K-DQQ78JYLOCresOUxE1Q';
       const TABLE_NAME = 'termine';
       const MEMBERS_TABLE_NAME = 'mitglieder';
-      const REPORT_BUCKET = 'spielberichte';
       const PUSH_TABLE_NAME = 'push_subscriptions';
-      const USERNAME_DOMAIN = '@dvk.local';
+      const REPORT_BUCKET = 'spielberichte';
 
-      // Öffentlicher VAPID-Schlüssel für Web-Push (einmalig generieren & hier eintragen)
-      const VAPID_PUBLIC_KEY = 'BCj-1i9GG0rX9BYdUTAfUQ_TFHcABz_VWpeTz0jpqZBkd4ZDS5Pjlwav23Bqolm7n_h1jbmfe4wYZlRhkimWlsI';
+      // Öffentlicher VAPID-Schlüssel (muss identisch mit dem Secret VAPID_PUBLIC_KEY in Supabase sein)
+      const VAPID_PUBLIC_KEY = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
 
       const THEME_STORAGE_KEY = 'dvk_kalender_theme';
       const DARTRAUM_NAME = 'Dartraum Kirchschlag';
+      const CAPTAIN_LOCAL_DOMAIN = '@dvk.local';
       const FALLBACK_THUMB_URL = 'https://placehold.co/160x160/18181b/a1a1aa?text=Foto';
 
       let supabaseClient = null;
@@ -966,7 +947,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         KATEGORIEN, MANNSCHAFTEN, FUNKTIONEN & FARBSCHEMA
+         KATEGORIEN, MANNSCHAFTEN & FARBSCHEMA
          ---------------------------------------------------------------------- */
       const CATEGORIES = [
         'NDSO Ligamatch',
@@ -1033,62 +1014,70 @@
       const WEEKDAY_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
       /* ----------------------------------------------------------------------
-         ERGEBNIS-HILFSFUNKTIONEN (z. B. "12:8" -> Gewonnen / Verloren / Unentschieden)
+         ERGEBNIS-AUSWERTUNG (z. B. "12:8" -> Gewonnen / Verloren / Unentschieden)
          ---------------------------------------------------------------------- */
-      function parseScore(raw) {
-        if (!raw) return null;
-        const match = String(raw).trim().match(/^(\d+)\s*[:\-]\s*(\d+)$/);
+      function parseScore(rawScore) {
+        if (!rawScore) return null;
+        const match = String(rawScore).trim().match(/^(\d{1,2})\s*[:\-]\s*(\d{1,2})$/);
         if (!match) return null;
+        const home = Number(match[1]);
+        const away = Number(match[2]);
+        if (Number.isNaN(home) || Number.isNaN(away)) return null;
 
-        const own = Number(match[1]);
-        const opp = Number(match[2]);
-        if (Number.isNaN(own) || Number.isNaN(opp)) return null;
-
-        let status = 'Unentschieden';
-        let boxCls = 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-200';
-        let statusCls = 'text-amber-700 dark:text-amber-300';
-
-        if (own > opp) {
-          status = 'Gewonnen';
-          boxCls = 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-emerald-200';
-          statusCls = 'text-emerald-700 dark:text-emerald-400';
-        } else if (own < opp) {
-          status = 'Verloren';
-          boxCls = 'bg-red-50 border-red-300 text-red-950 dark:bg-red-500/15 dark:border-red-500/40 dark:text-red-200';
-          statusCls = 'text-red-700 dark:text-red-400';
+        if (home > away) {
+          return {
+            home,
+            away,
+            text: `${home}:${away}`,
+            status: 'Gewonnen',
+            statusUpper: 'GEWONNEN',
+            statusCls: 'text-emerald-700 dark:text-emerald-400',
+            boxCls: 'bg-emerald-50/90 border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-500/40'
+          };
         }
-
+        if (home < away) {
+          return {
+            home,
+            away,
+            text: `${home}:${away}`,
+            status: 'Verloren',
+            statusUpper: 'VERLOREN',
+            statusCls: 'text-red-700 dark:text-red-400',
+            boxCls: 'bg-red-50/90 border-red-200 dark:bg-red-950/50 dark:border-red-500/40'
+          };
+        }
         return {
-          own,
-          opp,
-          text: `${own}:${opp}`,
-          status,
-          boxCls,
-          statusCls
+          home,
+          away,
+          text: `${home}:${away}`,
+          status: 'Unentschieden',
+          statusUpper: 'UNENTSCHIEDEN',
+          statusCls: 'text-amber-700 dark:text-amber-300',
+          boxCls: 'bg-amber-50/90 border-amber-200 dark:bg-amber-950/50 dark:border-amber-500/40'
         };
       }
 
-      function buildScoreCardBadgeHtml(rawScore, compact) {
+      function buildScoreBadgeHtml(rawScore, compact) {
         const parsed = parseScore(rawScore);
         if (!parsed) return '';
 
         if (compact) {
           return `
-            <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border ${parsed.boxCls}">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider ${parsed.statusCls}">${parsed.status}</span>
-              <span class="text-xs font-black tabular-nums leading-none">${escapeHtml(parsed.text)}</span>
+            <div class="mt-1 px-2 py-1 rounded-lg border ${parsed.boxCls} flex items-center justify-between gap-1.5">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider ${parsed.statusCls}">${parsed.statusUpper}</span>
+              <span class="text-xs font-black tracking-tight theme-text tabular-nums">${escapeHtml(parsed.text)}</span>
             </div>
           `;
         }
 
         return `
-          <div class="flex flex-col items-center justify-center px-3.5 py-2 rounded-xl border ${parsed.boxCls} min-w-[88px] shrink-0 shadow-sm">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider leading-none ${parsed.statusCls}">
-              ${parsed.status}
-            </span>
-            <span class="text-xl sm:text-2xl font-black tracking-tight tabular-nums leading-tight mt-0.5">
+          <div class="px-3.5 py-2 rounded-xl border ${parsed.boxCls} text-center shrink-0 min-w-[84px] shadow-xs">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider leading-none ${parsed.statusCls}">
+              ${parsed.statusUpper}
+            </div>
+            <div class="text-xl sm:text-2xl font-black tracking-tight theme-text leading-tight mt-0.5 tabular-nums">
               ${escapeHtml(parsed.text)}
-            </span>
+            </div>
           </div>
         `;
       }
@@ -1255,9 +1244,9 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           inDartraum: isDartraum,
           location: row.location || (isDartraum ? DARTRAUM_NAME : ''),
           opponent: row.opponent || '',
+          score: row.ergebnis || '',
           notes: row.notes || '',
-          reportImageUrl: row.spielbericht_url || '',
-          score: row.ergebnis || ''
+          reportImageUrl: row.spielbericht_url || ''
         };
       }
 
@@ -1273,9 +1262,9 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           end_time: evt.endTime || null,
           is_dartraum: Boolean(evt.inDartraum),
           location: evt.inDartraum ? DARTRAUM_NAME : evt.location,
+          ergebnis: evt.score || null,
           notes: evt.notes || null,
-          spielbericht_url: evt.reportImageUrl || null,
-          ergebnis: evt.score || null
+          spielbericht_url: evt.reportImageUrl || null
         };
       }
 
@@ -1397,6 +1386,209 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       }
 
       /* ----------------------------------------------------------------------
+         WEB PUSH (HANDY-BENACHRICHTIGUNGEN & DEEP-LINKING)
+         ---------------------------------------------------------------------- */
+      function isServiceWorkerSupported() {
+        try {
+          if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+          if (window.self !== window.top) return false;
+          const proto = window.location.protocol;
+          if (proto === 'about:' || proto === 'blob:' || proto === 'data:') return false;
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+          outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+      }
+
+      function buildEventDeepLink(evt) {
+        const url = new URL(window.location.origin + window.location.pathname);
+        if (evt && evt.id != null && evt.id !== '') {
+          url.searchParams.set('event', String(evt.id));
+        }
+        if (evt && evt.date) {
+          url.searchParams.set('date', String(evt.date));
+        }
+        return url.toString();
+      }
+
+      function buildPushMessageForEvent(evt, isUpdate) {
+        const parsedScore = parseScore(evt.score);
+        const teamPrefix = evt.team ? `${evt.team}: ` : '';
+        const dateStr = formatDateShort(evt.date);
+        const url = buildEventDeepLink(evt);
+
+        if (parsedScore) {
+          return {
+            title: `🏆 Ergebnis – ${evt.team || 'Dartverein Kirchschlag'}`,
+            body: `${getEventPlainTitle(evt)} • ${parsedScore.text} (${parsedScore.status}) am ${dateStr}`,
+            url
+          };
+        }
+
+        if (evt.reportImageUrl && isUpdate) {
+          return {
+            title: `📷 Spielbericht online – ${evt.team || 'DVK'}`,
+            body: `${getEventPlainTitle(evt)} (${dateStr})`,
+            url
+          };
+        }
+
+        return {
+          title: isUpdate ? '📅 Termin aktualisiert (DVK)' : '📅 Neuer Termin (DVK)',
+          body: `${teamPrefix}${getEventPlainTitle(evt)} am ${dateStr} um ${evt.startTime} Uhr`,
+          url
+        };
+      }
+
+      async function initPushState() {
+        if (!isServiceWorkerSupported()) {
+          state.pushSupported = false;
+          renderPushButton();
+          return;
+        }
+        state.pushSupported = true;
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          const sub = await reg.pushManager.getSubscription();
+          state.pushSubscribed = Boolean(sub);
+        } catch (err) {
+          console.warn('Service Worker Registrierung übersprungen:', err);
+        }
+        renderPushButton();
+      }
+
+      async function togglePushSubscription() {
+        if (!isServiceWorkerSupported()) {
+          showToast('Push wird in der Vorschau nicht unterstützt – bitte auf der Website nutzen.');
+          return;
+        }
+        if (!supabaseClient) {
+          showToast('Keine Datenbankverbindung.');
+          return;
+        }
+
+        els.pushToggleBtn.disabled = true;
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          const existingSub = await reg.pushManager.getSubscription();
+
+          if (existingSub) {
+            await supabaseClient.from(PUSH_TABLE_NAME).delete().eq('endpoint', existingSub.endpoint);
+            await existingSub.unsubscribe();
+            state.pushSubscribed = false;
+            renderPushButton();
+            showToast('Handy-Benachrichtigungen deaktiviert');
+            return;
+          }
+
+          if (!('Notification' in window)) {
+            showToast('Dieser Browser unterstützt keine Benachrichtigungen.');
+            return;
+          }
+
+          const permission = await Notification.requestPermission();
+          if (permission !== 'granted') {
+            showToast('Bitte Benachrichtigungen in den Browser-Einstellungen erlauben.');
+            return;
+          }
+
+          const sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+
+          const subJson = sub.toJSON();
+          const { error } = await supabaseClient.from(PUSH_TABLE_NAME).upsert(
+            {
+              endpoint: subJson.endpoint,
+              p256dh: subJson.keys?.p256dh || '',
+              auth: subJson.keys?.auth || '',
+              user_agent: navigator.userAgent.slice(0, 200)
+            },
+            { onConflict: 'endpoint' }
+          );
+
+          if (error) throw error;
+
+          state.pushSubscribed = true;
+          renderPushButton();
+          showToast('🔔 Handy-Benachrichtigungen aktiviert!');
+        } catch (err) {
+          console.error('Push-Abo-Fehler:', err);
+          showToast('Push-Aktivierung fehlgeschlagen: ' + (err?.message || 'Bitte prüfen'));
+        } finally {
+          els.pushToggleBtn.disabled = false;
+        }
+      }
+
+      async function triggerWebPushNotification(title, body, targetUrl) {
+        if (!supabaseClient || !state.captainMode) return;
+        try {
+          const { data: sessionData } = await supabaseClient.auth.getSession();
+          const accessToken = sessionData?.session?.access_token;
+
+          const { data, error } = await supabaseClient.functions.invoke('send-push', {
+            headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+            body: {
+              title,
+              body,
+              url: targetUrl || (window.location.origin + window.location.pathname)
+            }
+          });
+
+          if (error) {
+            let detail = error.message || 'Unbekannter Fehler';
+            try {
+              if (error.context && typeof error.context.json === 'function') {
+                const errBody = await error.context.json();
+                if (errBody?.error) detail = `HTTP ${error.context.status}: ${errBody.error}`;
+              }
+            } catch (_parseErr) {
+              // Fallback auf error.message
+            }
+            console.warn('Edge Function send-push Fehler:', detail);
+            showToast('Push-Fehler: ' + detail);
+            return;
+          }
+
+          const count = Number(data?.sent ?? 0);
+          if (count === 0) {
+            showToast('Push: 0 Geräte erreicht (bitte Push am Handy aktivieren)');
+          } else {
+            showToast(`🔔 Push an ${count} ${count === 1 ? 'Gerät' : 'Geräte'} gesendet!`);
+          }
+        } catch (err) {
+          console.warn('Push konnte nicht gesendet werden:', err);
+          showToast('Push-Fehler: ' + (err?.message || 'Netzwerkfehler'));
+        }
+      }
+
+      function renderPushButton() {
+        if (state.pushSubscribed) {
+          els.pushToggleBtn.className =
+            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/60 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs sm:text-sm font-bold transition-all shrink-0';
+          els.pushToggleIcon.textContent = '🔔';
+          els.pushToggleLabel.textContent = 'Push aktiv';
+        } else {
+          els.pushToggleBtn.className =
+            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border theme-btn-neutral text-xs sm:text-sm font-semibold transition-all shrink-0';
+          els.pushToggleIcon.textContent = '🔕';
+          els.pushToggleLabel.textContent = 'Push';
+        }
+      }
+
+      /* ----------------------------------------------------------------------
          THEME-PERSISTENZ
          ---------------------------------------------------------------------- */
       function loadTheme() {
@@ -1417,7 +1609,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       }
 
       /* ----------------------------------------------------------------------
-         HILFSFUNKTIONEN (DATUM, ZEIT-BADGES, GEBURTSTAGE, LOGIN, ICS)
+         HILFSFUNKTIONEN (DATUM, ZEIT-BADGES, GEBURTSTAGE, ICS)
          ---------------------------------------------------------------------- */
       function pad2(num) {
         return String(num).padStart(2, '0');
@@ -1566,22 +1758,6 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           .replace(/'/g, '&#39;');
       }
 
-      /* Benutzernamen ohne "@" intern in eine Supabase-Kennung umwandeln */
-      function normalizeLoginIdentifier(raw) {
-        const clean = String(raw || '').trim().toLowerCase();
-        if (!clean) return '';
-        return clean.includes('@') ? clean : `${clean}${USERNAME_DOMAIN}`;
-      }
-
-      /* Internes "@dvk.local" in der Statusleiste ausblenden */
-      function formatCaptainDisplayName(email) {
-        if (!email) return '';
-        if (email.toLowerCase().endsWith(USERNAME_DOMAIN)) {
-          return email.slice(0, -USERNAME_DOMAIN.length);
-        }
-        return email;
-      }
-
       function getCategoryStyle(category) {
         return CATEGORY_STYLES[category] || CATEGORY_STYLES['Sonstiges'];
       }
@@ -1614,7 +1790,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         if (!candidate.inDartraum || !candidate.date || !candidate.startTime) {
           return [];
         }
-        const DEFAULT_DURATION_MIN = 180; // Standard-Fenster (3 Std.) für Überschneidungsprüfung ohne Endzeit
+        const DEFAULT_DURATION_MIN = 180;
         const startA = timeToMinutes(candidate.startTime);
         const endA = startA + DEFAULT_DURATION_MIN;
 
@@ -1636,12 +1812,11 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         const now = new Date();
         const stamp = `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
 
-        const parsedScore = parseScore(evt.score);
         const descParts = [`Kategorie: ${evt.category}`];
         if (evt.team) descParts.push(`Mannschaft: ${evt.team}`);
         if (evt.homeAway) descParts.push(`Spielort: ${evt.homeAway}`);
         if (evt.opponent) descParts.push(`Gegner: ${evt.opponent}`);
-        if (parsedScore) descParts.push(`Ergebnis: ${parsedScore.text} (${parsedScore.status})`);
+        if (evt.score) descParts.push(`Ergebnis: ${evt.score}`);
         if (evt.notes) descParts.push(`Notizen: ${evt.notes}`);
 
         const icsEscape = (val) =>
@@ -1702,6 +1877,8 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         memberSearch: '',
         memberTeamFilter: 'all',
         realtimeConnected: false,
+        pushSupported: false,
+        pushSubscribed: false,
         view: 'list',
         categoryFilter: 'all',
         teamFilter: 'all',
@@ -1715,15 +1892,10 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         selectedDate: todayISO,
         confirmCallback: null,
         toastTimer: null,
-        // Spielbericht-Foto-Status im Termin-Formular
         pendingReportFile: null,
         currentReportUrl: '',
         removeCurrentReportImage: false,
-        previewObjectUrl: null,
-        // Web-Push-Status
-        pushSupported: false,
-        pushSubscribed: false,
-        pushBusy: false
+        previewObjectUrl: null
       };
 
       /* ----------------------------------------------------------------------
@@ -1813,9 +1985,9 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         startTimeInput: document.getElementById('startTimeInput'),
         inDartraumCheckbox: document.getElementById('inDartraumCheckbox'),
         locationInput: document.getElementById('locationInput'),
-        scoreOwnInput: document.getElementById('scoreOwnInput'),
-        scoreOppInput: document.getElementById('scoreOppInput'),
-        scoreLivePreview: document.getElementById('scoreLivePreview'),
+        scoreHomeInput: document.getElementById('scoreHomeInput'),
+        scoreAwayInput: document.getElementById('scoreAwayInput'),
+        scorePreviewHint: document.getElementById('scorePreviewHint'),
         clearScoreBtn: document.getElementById('clearScoreBtn'),
         notesInput: document.getElementById('notesInput'),
         sendPushCheckbox: document.getElementById('sendPushCheckbox'),
@@ -1862,7 +2034,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       /* ----------------------------------------------------------------------
          TOAST-MELDUNG & LIGHTBOX
          ---------------------------------------------------------------------- */
-      function showToast(message, durationMs = 2800) {
+      function showToast(message) {
         els.toast.textContent = message;
         els.toast.classList.remove('opacity-0', 'pointer-events-none');
         els.toast.classList.add('opacity-100');
@@ -1870,7 +2042,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         state.toastTimer = setTimeout(() => {
           els.toast.classList.add('opacity-0', 'pointer-events-none');
           els.toast.classList.remove('opacity-100');
-        }, durationMs);
+        }, 3200);
       }
 
       function openLightbox(url, title) {
@@ -1882,218 +2054,6 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       }
 
       /* ----------------------------------------------------------------------
-         WEB-PUSH (HANDY-BENACHRICHTIGUNGEN FÜR ANDROID & IOS PWA)
-         ---------------------------------------------------------------------- */
-      function urlBase64ToUint8Array(base64String) {
-        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-        const rawData = window.atob(base64);
-        const outputArray = new Uint8Array(rawData.length);
-        for (let i = 0; i < rawData.length; ++i) {
-          outputArray[i] = rawData.charCodeAt(i);
-        }
-        return outputArray;
-      }
-
-      function renderPushButton() {
-        if (!els.pushToggleBtn) return;
-        els.pushToggleBtn.disabled = state.pushBusy;
-
-        if (state.pushSubscribed) {
-          els.pushToggleBtn.className =
-            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/60 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300 dark:hover:bg-emerald-900/70 text-xs sm:text-sm font-bold transition-all shrink-0';
-          els.pushToggleLabel.textContent = 'Push aktiv';
-          els.pushToggleBtn.title = 'Benachrichtigungen sind aktiv – klicken zum Deaktivieren';
-        } else {
-          els.pushToggleBtn.className =
-            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border theme-btn-neutral text-xs sm:text-sm font-semibold transition-all shrink-0';
-          els.pushToggleLabel.textContent = 'Push';
-          els.pushToggleBtn.title = 'Handy-Benachrichtigungen bei Änderungen aktivieren';
-        }
-      }
-
-      async function initPushState() {
-        const supported =
-          'serviceWorker' in navigator &&
-          'PushManager' in window &&
-          'Notification' in window &&
-          window.self === window.top;
-
-        state.pushSupported = supported;
-        if (!supported) {
-          renderPushButton();
-          return;
-        }
-
-        try {
-          const registration = await navigator.serviceWorker.register('./sw.js');
-          const existingSub = await registration.pushManager.getSubscription();
-          state.pushSubscribed = Boolean(existingSub);
-        } catch (err) {
-          console.warn('Service Worker noch nicht registriert:', err?.message || err);
-          state.pushSubscribed = false;
-        }
-        renderPushButton();
-      }
-
-      async function togglePushSubscription() {
-        if (state.pushBusy) return;
-
-        // Hinweis für iPhone im normalen Safari-Browser
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        if (isIOS && !isStandalone) {
-          showToast('iPhone: Zuerst über Teilen → „Zum Home-Bildschirm“ speichern');
-          return;
-        }
-
-        if (!state.pushSupported) {
-          showToast('Push funktioniert nur auf der veröffentlichten HTTPS-Website (nicht in der Vorschau).');
-          return;
-        }
-
-        if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY === 'HIER_DEINEN_VAPID_PUBLIC_KEY_EINTRAGEN') {
-          showToast('Bitte zuerst den VAPID_PUBLIC_KEY in index.html eintragen.');
-          return;
-        }
-
-        state.pushBusy = true;
-        renderPushButton();
-
-        try {
-          const registration = await navigator.serviceWorker.register('./sw.js');
-          await navigator.serviceWorker.ready;
-
-          if (state.pushSubscribed) {
-            const sub = await registration.pushManager.getSubscription();
-            if (sub) {
-              const endpoint = sub.endpoint;
-              await sub.unsubscribe();
-              if (supabaseClient) {
-                await supabaseClient.from(PUSH_TABLE_NAME).delete().eq('endpoint', endpoint);
-              }
-            }
-            state.pushSubscribed = false;
-            showToast('Benachrichtigungen deaktiviert');
-          } else {
-            const permission = await Notification.requestPermission();
-            if (permission !== 'granted') {
-              showToast('Benachrichtigungen wurden im Browser blockiert.');
-              return;
-            }
-
-            const subscription = await registration.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-            });
-
-            const subJson = subscription.toJSON();
-            if (supabaseClient) {
-              const { error } = await supabaseClient.from(PUSH_TABLE_NAME).upsert(
-                {
-                  endpoint: subJson.endpoint,
-                  p256dh: subJson.keys?.p256dh || '',
-                  auth: subJson.keys?.auth || '',
-                  user_agent: navigator.userAgent.slice(0, 200)
-                },
-                { onConflict: 'endpoint' }
-              );
-              if (error) throw error;
-            }
-
-            state.pushSubscribed = true;
-            showToast('🔔 Handy-Benachrichtigungen aktiviert!');
-          }
-        } catch (err) {
-          console.error('Push-Abo Fehler:', err);
-          showToast('Push-Einrichtung fehlgeschlagen: ' + (err?.message || 'Bitte sw.js & Supabase prüfen'));
-        } finally {
-          state.pushBusy = false;
-          renderPushButton();
-        }
-      }
-
-      function buildPushMessageForEvent(evt, isUpdate) {
-        const parsedScore = parseScore(evt.score);
-        const teamPrefix = evt.team ? `${evt.team}: ` : '';
-        const dateStr = formatDateShort(evt.date);
-
-        if (parsedScore) {
-          return {
-            title: `🏆 Ergebnis – ${evt.team || 'Dartverein Kirchschlag'}`,
-            body: `${getEventPlainTitle(evt)} • ${parsedScore.text} (${parsedScore.status}) am ${dateStr}`
-          };
-        }
-
-        if (evt.reportImageUrl && isUpdate) {
-          return {
-            title: `📷 Spielbericht online – ${evt.team || 'DVK'}`,
-            body: `${getEventPlainTitle(evt)} (${dateStr})`
-          };
-        }
-
-        return {
-          title: isUpdate ? '📅 Termin aktualisiert (DVK)' : '📅 Neuer Termin (DVK)',
-          body: `${teamPrefix}${getEventPlainTitle(evt)} am ${dateStr} um ${evt.startTime} Uhr`
-        };
-      }
-
-      async function triggerWebPushNotification(title, body) {
-        if (!supabaseClient || !state.captainMode) return;
-        try {
-          const { data: sessionData } = await supabaseClient.auth.getSession();
-          const accessToken = sessionData?.session?.access_token;
-
-          const { data, error } = await supabaseClient.functions.invoke('send-push', {
-            headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
-            body: {
-              title,
-              body,
-              url: window.location.origin + window.location.pathname
-            }
-          });
-          if (error) {
-            let detail = error.message || 'Edge Function send-push nicht erreichbar';
-            try {
-              if (error.context && typeof error.context.text === 'function') {
-                const status = error.context.status ? `HTTP ${error.context.status}: ` : '';
-                const rawText = await error.context.text();
-                if (rawText) {
-                  try {
-                    const parsed = JSON.parse(rawText);
-                    detail = status + (parsed.error || parsed.message || parsed.msg || rawText);
-                  } catch (_parseErr) {
-                    detail = status + rawText.slice(0, 180);
-                  }
-                } else if (status) {
-                  detail = status + detail;
-                }
-              }
-            } catch (_readErr) {
-              // Fallback auf error.message
-            }
-            console.warn('Push-Versand Fehler:', detail, error);
-            showToast('Push-Fehler – ' + detail, 6500);
-            return;
-          }
-          if (data?.error) {
-            console.warn('Push-Server Fehler:', data.error);
-            showToast('Push-Server Fehler: ' + data.error, 6500);
-            return;
-          }
-          const sentCount = typeof data?.sent === 'number' ? data.sent : 0;
-          if (sentCount > 0) {
-            showToast(`🔔 Push an ${sentCount} ${sentCount === 1 ? 'Gerät' : 'Geräte'} gesendet`, 3500);
-          } else {
-            showToast('Push: 0 Geräte erreicht (Abo/VAPID-Keys prüfen)', 5000);
-          }
-        } catch (err) {
-          console.warn('Push-Edge-Function nicht erreichbar:', err?.message || err);
-          showToast('Push nicht erreichbar: ' + (err?.message || 'Edge Function prüfen'), 6500);
-        }
-      }
-
-      /* ----------------------------------------------------------------------
          THEME ANWENDEN (Dark Mode / Hell Mode)
          ---------------------------------------------------------------------- */
       function applyTheme(theme) {
@@ -2102,11 +2062,6 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         root.setAttribute('data-theme', theme);
         root.classList.toggle('dark', theme === 'dark');
         saveTheme(theme);
-
-        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeColorMeta) {
-          themeColorMeta.setAttribute('content', theme === 'dark' ? '#09090b' : '#f8fafc');
-        }
 
         if (theme === 'dark') {
           els.themeToggleLabel.textContent = 'Hell';
@@ -2174,8 +2129,11 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         els.captainBanner.classList.toggle('hidden', !state.captainMode);
         els.addEventOnDayBtn.classList.toggle('hidden', !state.captainMode);
         els.newMemberBtn.classList.toggle('hidden', !state.captainMode);
-        const captainLabel = formatCaptainDisplayName(state.captainUser?.email);
-        els.captainUserEmail.textContent = captainLabel ? `(${captainLabel})` : '';
+        const rawEmail = state.captainUser?.email || '';
+        const cleanUserLabel = rawEmail.endsWith(CAPTAIN_LOCAL_DOMAIN)
+          ? rawEmail.slice(0, -CAPTAIN_LOCAL_DOMAIN.length)
+          : rawEmail;
+        els.captainUserEmail.textContent = cleanUserLabel ? `(${cleanUserLabel})` : '';
 
         if (state.captainMode) {
           els.captainModeBtn.className =
@@ -2337,7 +2295,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       }
 
       /* ----------------------------------------------------------------------
-         TERMINKARTE ERZEUGEN (INKL. GROSSER ERGEBNIS-BOX & MINI-SPIELBERICHT)
+         TERMINKARTE ERZEUGEN (INKL. ERGEBNIS-BOX & MINI-SPIELBERICHT-VORSCHAU)
          ---------------------------------------------------------------------- */
       function buildEventCardHtml(evt) {
         const style = getCategoryStyle(evt.category);
@@ -2362,7 +2320,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
              </span>`
           : '';
 
-        const scoreBoxHtml = buildScoreCardBadgeHtml(evt.score, false);
+        const scoreBadgeHtml = buildScoreBadgeHtml(evt.score, false);
 
         const reportThumbHtml = evt.reportImageUrl
           ? `
@@ -2426,7 +2384,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-3 shrink-0">
-                ${scoreBoxHtml}
+                ${scoreBadgeHtml}
                 ${reportThumbHtml}
                 ${captainControls}
               </div>
@@ -2505,7 +2463,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       }
 
       /* ----------------------------------------------------------------------
-         RENDERING: WOCHENANSICHT (inkl. Ergebnis & Mini-Spielbericht)
+         RENDERING: WOCHENANSICHT (inkl. Ergebnis & Mini-Spielbericht-Vorschau)
          ---------------------------------------------------------------------- */
       function renderWeekView() {
         const weekStart = state.weekStartDate;
@@ -2552,7 +2510,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
                     const st = getCategoryStyle(evt.category);
                     const overlap = findDartraumOverlaps(evt, evt.id).length > 0;
                     const timeText = `${evt.startTime} Uhr`;
-                    const compactScoreHtml = buildScoreCardBadgeHtml(evt.score, true);
+                    const compactScore = buildScoreBadgeHtml(evt.score, true);
                     const miniThumb = evt.reportImageUrl
                       ? `
                         <div class="pt-1.5">
@@ -2587,8 +2545,8 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
                           ${evt.team ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">${escapeHtml(evt.team)}</span>` : ''}
                           ${evt.homeAway ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${evt.homeAway === 'Heim' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300'}">${escapeHtml(evt.homeAway)}</span>` : ''}
                         </div>
-                        ${compactScoreHtml ? `<div class="pt-1">${compactScoreHtml}</div>` : ''}
                         <div class="text-[10px] theme-text-muted truncate">📍 ${escapeHtml(evt.location)}</div>
+                        ${compactScore}
                         ${miniThumb}
                       </div>
                     `;
@@ -2667,11 +2625,11 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             .map((evt) => {
               const st = getCategoryStyle(evt.category);
               const parsedScore = parseScore(evt.score);
-              const scorePrefix = parsedScore ? `${parsedScore.text} ` : '';
+              const scoreSuffix = parsedScore ? ` (${parsedScore.text})` : '';
               return `
                 <div class="flex items-center gap-1 truncate text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${st.badge}">
                   <span class="w-1.5 h-1.5 rounded-full ${st.dot} shrink-0"></span>
-                  <span class="truncate">${evt.reportImageUrl ? '📷 ' : ''}${escapeHtml(scorePrefix + (evt.team || evt.title))}</span>
+                  <span class="truncate">${evt.reportImageUrl ? '📷 ' : ''}${escapeHtml((evt.team || evt.title) + scoreSuffix)}</span>
                 </div>
               `;
             })
@@ -2959,6 +2917,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       function renderAll() {
         renderNoticeBanner();
         renderCaptainUI();
+        renderPushButton();
         renderViewButtons();
         renderNextBirthdayBanner();
         renderFilterPills();
@@ -3193,23 +3152,23 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           `
           : '';
 
-        const scoreDetailHtml = parsedScore
+        const timeLabel = `${escapeHtml(evt.startTime)} Uhr`;
+
+        const detailScoreHtml = parsedScore
           ? `
-            <div class="rounded-2xl border p-4 flex items-center justify-between gap-3 ${parsedScore.boxCls}">
+            <div class="rounded-xl border ${parsedScore.boxCls} p-3.5 flex items-center justify-between gap-3">
               <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">Endergebnis</div>
-                <div class="text-sm font-extrabold uppercase tracking-wide mt-0.5 ${parsedScore.statusCls}">
-                  ${parsedScore.status}
+                <div class="text-[11px] font-extrabold uppercase tracking-wider ${parsedScore.statusCls}">
+                  ${parsedScore.statusUpper}
                 </div>
+                <div class="text-xs theme-text-secondary mt-0.5">Endergebnis</div>
               </div>
-              <div class="text-3xl font-black tracking-tight tabular-nums">
+              <div class="text-3xl font-black tracking-tight theme-text tabular-nums">
                 ${escapeHtml(parsedScore.text)}
               </div>
             </div>
           `
           : '';
-
-        const timeLabel = `${escapeHtml(evt.startTime)} Uhr`;
 
         const reportSectionHtml = evt.reportImageUrl
           ? `
@@ -3245,7 +3204,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             ${relBadge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide ${relBadge.cls}">${relBadge.label}</span>` : ''}
           </div>
           <h3 class="text-lg font-extrabold theme-text">${getEventHeadlineHtml(evt)}</h3>
-          ${scoreDetailHtml}
+          ${detailScoreHtml}
           ${overlapHtml}
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm pt-1">
             <div class="rounded-xl theme-surface-2 border theme-border p-3">
@@ -3312,24 +3271,6 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       /* ----------------------------------------------------------------------
          FORMULAR-LOGIK (TERMINE, ERGEBNIS, SPIELBERICHT-FOTO & MITGLIEDER)
          ---------------------------------------------------------------------- */
-      function updateScoreLivePreview() {
-        const ownVal = els.scoreOwnInput.value.trim();
-        const oppVal = els.scoreOppInput.value.trim();
-        const hasAny = ownVal !== '' || oppVal !== '';
-        els.clearScoreBtn.classList.toggle('hidden', !hasAny);
-
-        if (ownVal !== '' && oppVal !== '') {
-          const previewHtml = buildScoreCardBadgeHtml(`${ownVal}:${oppVal}`, true);
-          if (previewHtml) {
-            els.scoreLivePreview.innerHTML = previewHtml;
-            els.scoreLivePreview.classList.remove('hidden');
-            return;
-          }
-        }
-        els.scoreLivePreview.innerHTML = '';
-        els.scoreLivePreview.classList.add('hidden');
-      }
-
       function resetReportImageFormState(existingUrl) {
         if (state.previewObjectUrl) {
           URL.revokeObjectURL(state.previewObjectUrl);
@@ -3350,6 +3291,24 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           els.reportImagePreviewWrap.classList.add('hidden');
           els.removeReportImageBtn.classList.add('hidden');
         }
+      }
+
+      function syncScorePreview() {
+        const homeRaw = els.scoreHomeInput.value.trim();
+        const awayRaw = els.scoreAwayInput.value.trim();
+        const hasAny = homeRaw !== '' || awayRaw !== '';
+        els.clearScoreBtn.classList.toggle('hidden', !hasAny);
+
+        if (homeRaw !== '' && awayRaw !== '') {
+          const parsed = parseScore(`${homeRaw}:${awayRaw}`);
+          if (parsed) {
+            els.scorePreviewHint.textContent = `Vorschau: ${parsed.text} (${parsed.status})`;
+            els.scorePreviewHint.className = `text-xs font-extrabold ${parsed.statusCls}`;
+            els.scorePreviewHint.classList.remove('hidden');
+            return;
+          }
+        }
+        els.scorePreviewHint.classList.add('hidden');
       }
 
       function syncCategoryFields() {
@@ -3407,9 +3366,10 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           els.inDartraumCheckbox.checked = Boolean(evt.inDartraum);
           els.locationInput.value = evt.location || DARTRAUM_NAME;
           const parsedScore = parseScore(evt.score);
-          els.scoreOwnInput.value = parsedScore ? String(parsedScore.own) : '';
-          els.scoreOppInput.value = parsedScore ? String(parsedScore.opp) : '';
+          els.scoreHomeInput.value = parsedScore ? String(parsedScore.home) : '';
+          els.scoreAwayInput.value = parsedScore ? String(parsedScore.away) : '';
           els.notesInput.value = evt.notes || '';
+          els.sendPushCheckbox.checked = true;
           resetReportImageFormState(evt.reportImageUrl || '');
         } else {
           els.formModalTitle.textContent = 'Neuer Termin';
@@ -3423,16 +3383,16 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           els.startTimeInput.value = '19:00';
           els.inDartraumCheckbox.checked = true;
           els.locationInput.value = DARTRAUM_NAME;
-          els.scoreOwnInput.value = '';
-          els.scoreOppInput.value = '';
+          els.scoreHomeInput.value = '';
+          els.scoreAwayInput.value = '';
           els.notesInput.value = '';
+          els.sendPushCheckbox.checked = true;
           resetReportImageFormState('');
         }
 
-        els.sendPushCheckbox.checked = true;
         syncCategoryFields();
         syncDartraumCheckbox();
-        updateScoreLivePreview();
+        syncScorePreview();
         openModal(els.formModal);
         setTimeout(() => {
           if (isLeagueCategory(els.categoryInput.value)) {
@@ -3474,19 +3434,6 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       });
 
       els.pushToggleBtn.addEventListener('click', togglePushSubscription);
-
-      if (els.testPushBtn) {
-        els.testPushBtn.addEventListener('click', async () => {
-          els.testPushBtn.disabled = true;
-          els.testPushBtn.textContent = 'Sendet …';
-          await triggerWebPushNotification(
-            '🎯 Test-Meldung (DVK)',
-            'Push-Benachrichtigungen funktionieren einwandfrei!'
-          );
-          els.testPushBtn.disabled = false;
-          els.testPushBtn.textContent = '🔔 Test-Push';
-        });
-      }
 
       els.viewListBtn.addEventListener('click', () => {
         state.view = 'list';
@@ -3575,7 +3522,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         renderWeekView();
       });
 
-      // Globaler Lightbox-Klick-Handler (Liste, Woche, Monat & Detail-Modal)
+      // Globaler Lightbox-Klick-Handler (Liste, Woche, Monat, Header & Detail-Modal)
       document.addEventListener('click', (e) => {
         const lightboxTrigger = e.target.closest('[data-open-lightbox]');
         if (lightboxTrigger) {
@@ -3660,12 +3607,12 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       els.selectedDayList.addEventListener('click', handleEventContainerClick);
 
       // Ergebnis-Eingabe Live-Vorschau
-      els.scoreOwnInput.addEventListener('input', updateScoreLivePreview);
-      els.scoreOppInput.addEventListener('input', updateScoreLivePreview);
+      els.scoreHomeInput.addEventListener('input', syncScorePreview);
+      els.scoreAwayInput.addEventListener('input', syncScorePreview);
       els.clearScoreBtn.addEventListener('click', () => {
-        els.scoreOwnInput.value = '';
-        els.scoreOppInput.value = '';
-        updateScoreLivePreview();
+        els.scoreHomeInput.value = '';
+        els.scoreAwayInput.value = '';
+        syncScorePreview();
       });
 
       // Spielbericht-Foto-Auswahl im Termin-Formular
@@ -3711,6 +3658,21 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
 
       els.newMemberBtn.addEventListener('click', () => openMemberFormModal(null));
       els.bannerNewMemberBtn.addEventListener('click', () => openMemberFormModal(null));
+
+      if (els.testPushBtn) {
+        els.testPushBtn.addEventListener('click', async () => {
+          els.testPushBtn.disabled = true;
+          els.testPushBtn.textContent = 'Sendet …';
+          const sampleEvt = state.events.find((evt) => evt.date >= todayISO) || state.events[state.events.length - 1] || null;
+          await triggerWebPushNotification(
+            '🎯 Test-Meldung (DVK)',
+            'Push-Benachrichtigungen funktionieren einwandfrei!',
+            sampleEvt ? buildEventDeepLink(sampleEvt) : undefined
+          );
+          els.testPushBtn.disabled = false;
+          els.testPushBtn.textContent = '🔔 Test-Push';
+        });
+      }
 
       els.memberSearchInput.addEventListener('input', () => {
         state.memberSearch = els.memberSearchInput.value;
@@ -3829,16 +3791,19 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         e.preventDefault();
         if (!supabaseClient) return;
 
-        const rawIdentifier = els.loginEmailInput.value.trim();
+        const rawIdentifier = els.loginEmailInput.value.trim().toLowerCase();
         const password = els.loginPasswordInput.value;
 
         if (!rawIdentifier || !password) {
-          els.loginErrorBox.textContent = 'Bitte Benutzername und Passwort eingeben.';
+          els.loginErrorBox.textContent = 'Bitte Benutzername (oder E-Mail) und Passwort eingeben.';
           els.loginErrorBox.classList.remove('hidden');
           return;
         }
 
-        const email = normalizeLoginIdentifier(rawIdentifier);
+        // Benutzername ohne '@' automatisch zu '@dvk.local' ergänzen
+        const email = rawIdentifier.includes('@')
+          ? rawIdentifier
+          : `${rawIdentifier.replace(/\s+/g, '')}${CAPTAIN_LOCAL_DOMAIN}`;
 
         els.loginErrorBox.classList.add('hidden');
         els.loginSubmitBtn.disabled = true;
@@ -3846,7 +3811,13 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
 
         try {
           const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-          if (error) throw error;
+          if (error) {
+            els.loginErrorBox.innerHTML =
+              `Anmeldung fehlgeschlagen für <strong>${escapeHtml(email)}</strong>.<br />Bitte Benutzername und Passwort prüfen (in Supabase unter <em>Authentication → Users</em> muss dieser Zugang mit aktiviertem <em>Auto Confirm User</em> angelegt sein).`;
+            els.loginErrorBox.classList.remove('hidden');
+            els.loginPasswordInput.select();
+            return;
+          }
 
           state.captainMode = true;
           state.captainUser = data.user;
@@ -3854,20 +3825,8 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           renderAll();
           showToast('Erfolgreich als Kapitän angemeldet');
         } catch (err) {
-          // Erwartete Login-Fehler sauber im UI anzeigen statt als Konsolenfehler
-          const msg = String(err?.message || '').toLowerCase();
-          if (msg.includes('email not confirmed')) {
-            els.loginErrorBox.textContent =
-              'Dieser Zugang ist in Supabase noch nicht bestätigt. Bitte in Supabase unter Authentication → Users „Auto Confirm User“ aktivieren.';
-          } else if (!rawIdentifier.includes('@')) {
-            els.loginErrorBox.innerHTML =
-              `Anmeldung fehlgeschlagen. Prüfe Passwort und stelle sicher, dass der Benutzer in Supabase als <strong>${escapeHtml(email)}</strong> (mit „Auto Confirm User“) angelegt ist – oder melde dich mit deiner vollständigen E-Mail-Adresse an.`;
-          } else {
-            els.loginErrorBox.textContent =
-              'Anmeldung fehlgeschlagen. Bitte E-Mail-Adresse und Passwort prüfen.';
-          }
+          els.loginErrorBox.textContent = 'Verbindungsfehler bei der Anmeldung. Bitte Internetverbindung prüfen.';
           els.loginErrorBox.classList.remove('hidden');
-          els.loginPasswordInput.select();
         } finally {
           els.loginSubmitBtn.disabled = false;
           els.loginSubmitBtn.textContent = 'Anmelden';
@@ -3904,8 +3863,8 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         const startTime = els.startTimeInput.value;
         const inDartraum = els.inDartraumCheckbox.checked;
         const location = inDartraum ? DARTRAUM_NAME : els.locationInput.value.trim();
-        const scoreOwn = els.scoreOwnInput.value.trim();
-        const scoreOpp = els.scoreOppInput.value.trim();
+        const scoreHome = els.scoreHomeInput.value.trim();
+        const scoreAway = els.scoreAwayInput.value.trim();
 
         const errors = [];
         if (league && !opponent) errors.push('Bitte gib einen Gegner ein.');
@@ -3915,19 +3874,10 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         if (!inDartraum && !location) {
           errors.push('Bitte gib einen Ort bzw. eine Adresse ein.');
         }
-        if ((scoreOwn !== '' && scoreOpp === '') || (scoreOwn === '' && scoreOpp !== '')) {
-          errors.push('Bitte beim Ergebnis beide Punktzahlen (Wir und Gegner) angeben oder beide Felder leer lassen.');
-        }
-
-        let formattedScore = '';
-        if (scoreOwn !== '' && scoreOpp !== '') {
-          const ownNum = Number(scoreOwn);
-          const oppNum = Number(scoreOpp);
-          if (!Number.isInteger(ownNum) || ownNum < 0 || !Number.isInteger(oppNum) || oppNum < 0) {
-            errors.push('Bitte beim Ergebnis nur ganze Zahlen ab 0 eingeben.');
-          } else {
-            formattedScore = `${ownNum}:${oppNum}`;
-          }
+        if ((scoreHome !== '' && scoreAway === '') || (scoreHome === '' && scoreAway !== '')) {
+          errors.push('Bitte beim Ergebnis beide Felder (Wir und Gegner) ausfüllen oder beide leer lassen.');
+        } else if (scoreHome !== '' && (Number(scoreHome) < 0 || Number(scoreAway) < 0)) {
+          errors.push('Ergebnis-Zahlen dürfen nicht negativ sein.');
         }
 
         if (errors.length > 0) {
@@ -3935,6 +3885,8 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           els.formErrorBox.classList.remove('hidden');
           return;
         }
+
+        const score = scoreHome !== '' && scoreAway !== '' ? `${Number(scoreHome)}:${Number(scoreAway)}` : '';
 
         els.formErrorBox.classList.add('hidden');
         els.eventSubmitBtn.disabled = true;
@@ -3966,9 +3918,9 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             inDartraum,
             location,
             opponent,
+            score,
             notes: els.notesInput.value.trim(),
-            reportImageUrl: finalReportUrl,
-            score: formattedScore
+            reportImageUrl: finalReportUrl
           };
 
           if (existingId) {
@@ -3977,7 +3929,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             showToast('Termin aktualisiert');
             if (els.sendPushCheckbox.checked) {
               const pushMsg = buildPushMessageForEvent(updated, true);
-              triggerWebPushNotification(pushMsg.title, pushMsg.body);
+              triggerWebPushNotification(pushMsg.title, pushMsg.body, pushMsg.url);
             }
           } else {
             const created = await createEventInSupabase(eventData);
@@ -3987,7 +3939,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             showToast('Neuer Termin gespeichert');
             if (els.sendPushCheckbox.checked) {
               const pushMsg = buildPushMessageForEvent(created, false);
-              triggerWebPushNotification(pushMsg.title, pushMsg.body);
+              triggerWebPushNotification(pushMsg.title, pushMsg.body, pushMsg.url);
             }
           }
 
@@ -4047,11 +3999,96 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       });
 
       /* ----------------------------------------------------------------------
+         DEEP-LINK AUS PUSH-BENACHRICHTIGUNG AUSWERTEN
+         ---------------------------------------------------------------------- */
+      function focusAndOpenEventById(eventId, fallbackDate) {
+        if (!eventId && !fallbackDate) return false;
+
+        const targetEvt = eventId
+          ? state.events.find((item) => String(item.id) === String(eventId))
+          : null;
+
+        const targetDate = targetEvt?.date || fallbackDate || '';
+        if (targetDate) {
+          state.selectedDate = targetDate;
+          state.weekStartDate = getMondayISO(targetDate);
+          const d = parseISODate(targetDate);
+          state.currentYear = d.getFullYear();
+          state.currentMonth = d.getMonth();
+
+          if (targetDate < todayISO && !state.showPast) {
+            state.showPast = true;
+            if (els.showPastToggle) els.showPastToggle.checked = true;
+          }
+        }
+
+        if (targetEvt) {
+          if (state.categoryFilter !== 'all' && state.categoryFilter !== targetEvt.category) {
+            state.categoryFilter = 'all';
+          }
+          if (state.teamFilter !== 'all' && state.teamFilter !== targetEvt.team) {
+            state.teamFilter = 'all';
+          }
+          if (state.onlyDartraum && !targetEvt.inDartraum) {
+            state.onlyDartraum = false;
+            if (els.onlyDartraumToggle) els.onlyDartraumToggle.checked = false;
+          }
+          if (state.view === 'members') {
+            state.view = 'list';
+          }
+
+          renderAll();
+          openDetailModal(targetEvt);
+          return true;
+        }
+
+        if (targetDate) {
+          if (state.view === 'members') state.view = 'list';
+          renderAll();
+        }
+        return false;
+      }
+
+      function handleInitialDeepLink() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const eventId = params.get('event');
+          const dateParam = params.get('date');
+          if (!eventId && !dateParam) return;
+
+          focusAndOpenEventById(eventId, dateParam);
+
+          if (window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        } catch (err) {
+          console.warn('Deep-Link konnte nicht ausgewertet werden:', err);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
          INITIALISIERUNG
          ---------------------------------------------------------------------- */
       async function initApp() {
         applyTheme(state.theme);
         initPushState();
+
+        if ('serviceWorker' in navigator && isServiceWorkerSupported()) {
+          navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data?.type === 'OPEN_EVENT_URL' && event.data.url) {
+              try {
+                const parsed = new URL(event.data.url, window.location.origin);
+                const evId = parsed.searchParams.get('event');
+                const dt = parsed.searchParams.get('date');
+                if (evId || dt) {
+                  focusAndOpenEventById(evId, dt);
+                }
+              } catch (_err) {
+                // Ignorieren
+              }
+            }
+          });
+        }
 
         if (supabaseClient) {
           try {
@@ -4078,6 +4115,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         }
 
         await Promise.all([fetchAndRenderEvents(), fetchAndRenderMembers()]);
+        handleInitialDeepLink();
       }
 
       initApp();
