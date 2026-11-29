@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dartverein Kirchschlag – Vereinskalender</title>
 
+  <!-- Web-App-Manifest (erforderlich für Web-Push & Installation) -->
+  <link rel="manifest" href="manifest.json" />
+
   <!-- App-Modus am Handy (PWA / Home-Bildschirm für iOS & Android) -->
   <meta name="application-name" content="DVK Kalender" />
   <meta name="apple-mobile-web-app-title" content="DVK Kalender" />
@@ -182,6 +185,21 @@
             Mitglieder
           </button>
         </div>
+
+        <!-- Push-Benachrichtigungen Umschalter -->
+        <button
+          type="button"
+          id="pushToggleBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border theme-btn-neutral text-xs sm:text-sm font-semibold transition-all shrink-0"
+          title="Handy-Benachrichtigungen bei Änderungen aktivieren"
+          aria-label="Benachrichtigungen umschalten"
+        >
+          <svg id="pushToggleIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="pushToggleLabel" class="hidden sm:inline">Push</span>
+        </button>
 
         <!-- Dark/Hell Mode Umschalter -->
         <button
@@ -670,6 +688,19 @@
             <label for="notesInput" class="block text-xs font-bold uppercase tracking-wide theme-text-secondary mb-1">Notizen / Details (optional)</label>
             <textarea id="notesInput" rows="3" placeholder="Treffpunkt, Nenngeld, Hinweise für Spieler …" class="w-full px-3.5 py-2.5 rounded-xl border theme-input text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
           </div>
+
+          <!-- Push-Benachrichtigung beim Speichern auslösen -->
+          <div class="rounded-xl theme-surface-2 border theme-border p-3.5">
+            <label class="inline-flex items-start gap-2.5 cursor-pointer select-none text-xs sm:text-sm font-semibold theme-text">
+              <input type="checkbox" id="sendPushCheckbox" class="w-4 h-4 mt-0.5 rounded border-zinc-500 text-emerald-600 focus:ring-emerald-500 shrink-0" checked />
+              <span>
+                🔔 Push-Meldung an alle Mitglieder senden
+                <span class="block text-[11px] font-normal theme-text-muted mt-0.5">
+                  Sendet sofort eine Handy-Meldung (bei kleinen Tippfehler-Korrekturen einfach abhaken).
+                </span>
+              </span>
+            </label>
+          </div>
         </div>
 
         <div class="px-5 py-3.5 theme-surface-2 border-t theme-border flex items-center justify-end gap-2">
@@ -907,7 +938,11 @@
       const TABLE_NAME = 'termine';
       const MEMBERS_TABLE_NAME = 'mitglieder';
       const REPORT_BUCKET = 'spielberichte';
+      const PUSH_TABLE_NAME = 'push_subscriptions';
       const USERNAME_DOMAIN = '@dvk.local';
+
+      // Öffentlicher VAPID-Schlüssel für Web-Push (einmalig generieren & hier eintragen)
+      const VAPID_PUBLIC_KEY = 'HIER_DEINEN_VAPID_PUBLIC_KEY_EINTRAGEN';
 
       const THEME_STORAGE_KEY = 'dvk_kalender_theme';
       const DARTRAUM_NAME = 'Dartraum Kirchschlag';
@@ -1676,7 +1711,11 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         pendingReportFile: null,
         currentReportUrl: '',
         removeCurrentReportImage: false,
-        previewObjectUrl: null
+        previewObjectUrl: null,
+        // Web-Push-Status
+        pushSupported: false,
+        pushSubscribed: false,
+        pushBusy: false
       };
 
       /* ----------------------------------------------------------------------
@@ -1687,6 +1726,9 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         viewWeekBtn: document.getElementById('viewWeekBtn'),
         viewMonthBtn: document.getElementById('viewMonthBtn'),
         viewMembersBtn: document.getElementById('viewMembersBtn'),
+        pushToggleBtn: document.getElementById('pushToggleBtn'),
+        pushToggleIcon: document.getElementById('pushToggleIcon'),
+        pushToggleLabel: document.getElementById('pushToggleLabel'),
         themeToggleBtn: document.getElementById('themeToggleBtn'),
         themeToggleIcon: document.getElementById('themeToggleIcon'),
         themeToggleLabel: document.getElementById('themeToggleLabel'),
@@ -1767,6 +1809,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         scoreLivePreview: document.getElementById('scoreLivePreview'),
         clearScoreBtn: document.getElementById('clearScoreBtn'),
         notesInput: document.getElementById('notesInput'),
+        sendPushCheckbox: document.getElementById('sendPushCheckbox'),
         reportImageInput: document.getElementById('reportImageInput'),
         reportImagePreviewWrap: document.getElementById('reportImagePreviewWrap'),
         reportImagePreview: document.getElementById('reportImagePreview'),
@@ -1827,6 +1870,181 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         els.lightboxTitle.textContent = title ? `Spielbericht – ${title}` : 'Spielbericht';
         els.lightboxOpenNewTab.href = url;
         openModal(els.imageLightboxModal);
+      }
+
+      /* ----------------------------------------------------------------------
+         WEB-PUSH (HANDY-BENACHRICHTIGUNGEN FÜR ANDROID & IOS PWA)
+         ---------------------------------------------------------------------- */
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+          outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+      }
+
+      function renderPushButton() {
+        if (!els.pushToggleBtn) return;
+        els.pushToggleBtn.disabled = state.pushBusy;
+
+        if (state.pushSubscribed) {
+          els.pushToggleBtn.className =
+            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/60 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300 dark:hover:bg-emerald-900/70 text-xs sm:text-sm font-bold transition-all shrink-0';
+          els.pushToggleLabel.textContent = 'Push aktiv';
+          els.pushToggleBtn.title = 'Benachrichtigungen sind aktiv – klicken zum Deaktivieren';
+        } else {
+          els.pushToggleBtn.className =
+            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border theme-btn-neutral text-xs sm:text-sm font-semibold transition-all shrink-0';
+          els.pushToggleLabel.textContent = 'Push';
+          els.pushToggleBtn.title = 'Handy-Benachrichtigungen bei Änderungen aktivieren';
+        }
+      }
+
+      async function initPushState() {
+        const supported =
+          'serviceWorker' in navigator &&
+          'PushManager' in window &&
+          'Notification' in window &&
+          window.self === window.top;
+
+        state.pushSupported = supported;
+        if (!supported) {
+          renderPushButton();
+          return;
+        }
+
+        try {
+          const registration = await navigator.serviceWorker.register('./sw.js');
+          const existingSub = await registration.pushManager.getSubscription();
+          state.pushSubscribed = Boolean(existingSub);
+        } catch (err) {
+          console.warn('Service Worker noch nicht registriert:', err?.message || err);
+          state.pushSubscribed = false;
+        }
+        renderPushButton();
+      }
+
+      async function togglePushSubscription() {
+        if (state.pushBusy) return;
+
+        // Hinweis für iPhone im normalen Safari-Browser
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isIOS && !isStandalone) {
+          showToast('iPhone: Zuerst über Teilen → „Zum Home-Bildschirm“ speichern');
+          return;
+        }
+
+        if (!state.pushSupported) {
+          showToast('Push funktioniert nur auf der veröffentlichten HTTPS-Website (nicht in der Vorschau).');
+          return;
+        }
+
+        if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY === 'HIER_DEINEN_VAPID_PUBLIC_KEY_EINTRAGEN') {
+          showToast('Bitte zuerst den VAPID_PUBLIC_KEY in index.html eintragen.');
+          return;
+        }
+
+        state.pushBusy = true;
+        renderPushButton();
+
+        try {
+          const registration = await navigator.serviceWorker.register('./sw.js');
+          await navigator.serviceWorker.ready;
+
+          if (state.pushSubscribed) {
+            const sub = await registration.pushManager.getSubscription();
+            if (sub) {
+              const endpoint = sub.endpoint;
+              await sub.unsubscribe();
+              if (supabaseClient) {
+                await supabaseClient.from(PUSH_TABLE_NAME).delete().eq('endpoint', endpoint);
+              }
+            }
+            state.pushSubscribed = false;
+            showToast('Benachrichtigungen deaktiviert');
+          } else {
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+              showToast('Benachrichtigungen wurden im Browser blockiert.');
+              return;
+            }
+
+            const subscription = await registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+            });
+
+            const subJson = subscription.toJSON();
+            if (supabaseClient) {
+              const { error } = await supabaseClient.from(PUSH_TABLE_NAME).upsert(
+                {
+                  endpoint: subJson.endpoint,
+                  p256dh: subJson.keys?.p256dh || '',
+                  auth: subJson.keys?.auth || '',
+                  user_agent: navigator.userAgent.slice(0, 200)
+                },
+                { onConflict: 'endpoint' }
+              );
+              if (error) throw error;
+            }
+
+            state.pushSubscribed = true;
+            showToast('🔔 Handy-Benachrichtigungen aktiviert!');
+          }
+        } catch (err) {
+          console.error('Push-Abo Fehler:', err);
+          showToast('Push-Einrichtung fehlgeschlagen: ' + (err?.message || 'Bitte sw.js & Supabase prüfen'));
+        } finally {
+          state.pushBusy = false;
+          renderPushButton();
+        }
+      }
+
+      function buildPushMessageForEvent(evt, isUpdate) {
+        const parsedScore = parseScore(evt.score);
+        const teamPrefix = evt.team ? `${evt.team}: ` : '';
+        const dateStr = formatDateShort(evt.date);
+
+        if (parsedScore) {
+          return {
+            title: `🏆 Ergebnis – ${evt.team || 'Dartverein Kirchschlag'}`,
+            body: `${getEventPlainTitle(evt)} • ${parsedScore.text} (${parsedScore.status}) am ${dateStr}`
+          };
+        }
+
+        if (evt.reportImageUrl && isUpdate) {
+          return {
+            title: `📷 Spielbericht online – ${evt.team || 'DVK'}`,
+            body: `${getEventPlainTitle(evt)} (${dateStr})`
+          };
+        }
+
+        return {
+          title: isUpdate ? '📅 Termin aktualisiert (DVK)' : '📅 Neuer Termin (DVK)',
+          body: `${teamPrefix}${getEventPlainTitle(evt)} am ${dateStr} um ${evt.startTime} Uhr`
+        };
+      }
+
+      async function triggerWebPushNotification(title, body) {
+        if (!supabaseClient || !state.captainMode) return;
+        try {
+          const { error } = await supabaseClient.functions.invoke('send-push', {
+            body: {
+              title,
+              body,
+              url: window.location.origin + window.location.pathname
+            }
+          });
+          if (error) {
+            console.warn('Push-Versand Hinweis:', error.message || error);
+          }
+        } catch (err) {
+          console.warn('Push-Edge-Function nicht erreichbar:', err?.message || err);
+        }
       }
 
       /* ----------------------------------------------------------------------
@@ -3165,6 +3383,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           resetReportImageFormState('');
         }
 
+        els.sendPushCheckbox.checked = true;
         syncCategoryFields();
         syncDartraumCheckbox();
         updateScoreLivePreview();
@@ -3207,6 +3426,8 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       els.themeToggleBtn.addEventListener('click', () => {
         applyTheme(state.theme === 'dark' ? 'light' : 'dark');
       });
+
+      els.pushToggleBtn.addEventListener('click', togglePushSubscription);
 
       els.viewListBtn.addEventListener('click', () => {
         state.view = 'list';
@@ -3695,12 +3916,20 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             const updated = await updateEventInSupabase(existingId, eventData);
             state.events = state.events.map((item) => (String(item.id) === String(existingId) ? updated : item));
             showToast('Termin aktualisiert');
+            if (els.sendPushCheckbox.checked) {
+              const pushMsg = buildPushMessageForEvent(updated, true);
+              triggerWebPushNotification(pushMsg.title, pushMsg.body);
+            }
           } else {
             const created = await createEventInSupabase(eventData);
             if (!state.events.some((item) => String(item.id) === String(created.id))) {
               state.events.push(created);
             }
             showToast('Neuer Termin gespeichert');
+            if (els.sendPushCheckbox.checked) {
+              const pushMsg = buildPushMessageForEvent(created, false);
+              triggerWebPushNotification(pushMsg.title, pushMsg.body);
+            }
           }
 
           if (oldUrlToDelete) {
@@ -3763,6 +3992,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
          ---------------------------------------------------------------------- */
       async function initApp() {
         applyTheme(state.theme);
+        initPushState();
 
         if (supabaseClient) {
           try {
