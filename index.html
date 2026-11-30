@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dartverein Kirchschlag – Vereinskalender</title>
+  <meta name="description" content="Offizieller Vereinskalender des Dartverein Kirchschlag – Alle Ligaspiele (NDSO & BSDV), Turniere, Ergebnisse, Spielberichte und Termine im Dartraum." />
+
+  <!-- Open Graph / WhatsApp- & Social-Media-Vorschau -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_AT" />
+  <meta property="og:site_name" content="Dartverein Kirchschlag" />
+  <meta property="og:title" content="Dartverein Kirchschlag – Vereinskalender" />
+  <meta property="og:description" content="Alle Ligaspiele, Turniere, Ergebnisse & Termine im Dartraum Kirchschlag auf einen Blick." />
+  <meta property="og:image" content="DV_KIG LOGO_NEU.jpg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Dartverein Kirchschlag – Vereinskalender" />
+  <meta name="twitter:description" content="Alle Ligaspiele, Turniere, Ergebnisse & Termine im Dartraum Kirchschlag auf einen Blick." />
+  <meta name="twitter:image" content="DV_KIG LOGO_NEU.jpg" />
 
   <!-- PWA / Handy App-Modus -->
   <meta name="theme-color" content="#09090b" />
@@ -270,6 +283,33 @@
     <!-- HINWEIS-BANNER (z. B. Verbindungs- oder Ladefehler) -->
     <div id="supabaseNoticeBanner" class="hidden mb-5 rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium"></div>
 
+    <!-- PUSH-AKTIVIERUNGSHINWEIS FÜR MITGLIEDER -->
+    <div id="pushPromoBanner" class="hidden mb-5 rounded-2xl border border-emerald-500/40 bg-emerald-50/90 text-emerald-950 dark:bg-emerald-950/50 dark:text-emerald-100 px-4 py-3 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+          <span class="text-base shrink-0">🔔</span>
+          <span>Benachrichtigungen auf diesem Handy aktivieren, damit du bei neuen Terminen &amp; Ergebnissen sofort informiert wirst?</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="pushPromoEnableBtn"
+            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 text-xs font-bold shadow-sm transition-colors"
+          >
+            Jetzt aktivieren
+          </button>
+          <button
+            type="button"
+            id="pushPromoDismissBtn"
+            class="px-2.5 py-1.5 rounded-xl border border-emerald-600/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold transition-colors"
+            title="Hinweis ausblenden"
+          >
+            Später
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- NÄCHSTER GEBURTSTAG ANZEIGE (Startseite über Kalender-Ansichten) -->
     <section
       id="nextBirthdayBanner"
@@ -461,25 +501,35 @@
 
   <!-- FOOTER -->
   <footer class="py-6 px-4 text-xs theme-text-muted border-t theme-border theme-surface-2 transition-colors">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2.5 text-center">
-      <span class="w-6 h-6 rounded-full bg-black ring-1 ring-emerald-500/40 overflow-hidden inline-flex items-center justify-center shrink-0">
-        <img
-          src="DV_KIG LOGO_NEU.jpg"
-          alt="DVK Logo"
-          class="w-full h-full object-cover"
-          onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
-        />
-        <svg class="hidden w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"></circle>
-          <line x1="6" y1="18" x2="18" y2="6"></line>
-          <line x1="18" y1="18" x2="6" y2="6"></line>
-        </svg>
-      </span>
-      <span>Dartverein Kirchschlag &bull; Vereinskalender &bull; Synchronisiert über Supabase</span>
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-3 text-center">
+      <div class="inline-flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-black ring-1 ring-emerald-500/40 overflow-hidden inline-flex items-center justify-center shrink-0">
+          <img
+            src="DV_KIG LOGO_NEU.jpg"
+            alt="DVK Logo"
+            class="w-full h-full object-cover"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg class="hidden w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="6" y1="18" x2="18" y2="6"></line>
+            <line x1="18" y1="18" x2="6" y2="6"></line>
+          </svg>
+        </span>
+        <span>Dartverein Kirchschlag &bull; Vereinskalender &bull; Synchronisiert über Supabase</span>
+      </div>
       <span id="realtimeStatusBadge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
         Echtzeit aktiv
       </span>
+      <button
+        type="button"
+        id="shareAppBtn"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border theme-btn-neutral text-xs font-bold transition-colors"
+        title="Vereinskalender-Link & App-Anleitung teilen"
+      >
+        📤 Kalender teilen
+      </button>
     </div>
   </footer>
 
@@ -909,7 +959,7 @@
     />
   </div>
 
-  <!-- TOAST-BENACHRICHTIGUNG -->
+  <!-- TOAST-BENACHRICHTUNG -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
   <!-- ======================================================================
@@ -929,10 +979,12 @@
       const PUSH_TABLE_NAME = 'push_subscriptions';
       const REPORT_BUCKET = 'spielberichte';
 
-      // Öffentlicher VAPID-Schlüssel (muss identisch mit dem Secret VAPID_PUBLIC_KEY in Supabase sein)
+      // Öffentlicher VAPID-Schlüssel (identisch mit dem Secret VAPID_PUBLIC_KEY in Supabase)
+      const DEFAULT_EXAMPLE_VAPID_KEY = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
       const VAPID_PUBLIC_KEY = 'BCj-1i9GG0rX9BYdUTAfUQ_TFHcABz_VWpeTz0jpqZBkd4ZDS5Pjlwav23Bqolm7n_h1jbmfe4wYZIRhkimWlsl';
 
       const THEME_STORAGE_KEY = 'dvk_kalender_theme';
+      const PUSH_PROMO_DISMISSED_KEY = 'dvk_push_promo_dismissed';
       const DARTRAUM_NAME = 'Dartraum Kirchschlag';
       const CAPTAIN_LOCAL_DOMAIN = '@dvk.local';
       const FALLBACK_THUMB_URL = 'https://placehold.co/160x160/18181b/a1a1aa?text=Foto';
@@ -1411,6 +1463,22 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         return outputArray;
       }
 
+      function isSameApplicationServerKey(subscription, expectedBase64Key) {
+        try {
+          const existingKeyBuffer = subscription?.options?.applicationServerKey;
+          if (!existingKeyBuffer) return true;
+          const existingBytes = new Uint8Array(existingKeyBuffer);
+          const expectedBytes = urlBase64ToUint8Array(expectedBase64Key);
+          if (existingBytes.length !== expectedBytes.length) return false;
+          for (let i = 0; i < existingBytes.length; i++) {
+            if (existingBytes[i] !== expectedBytes[i]) return false;
+          }
+          return true;
+        } catch (_err) {
+          return true;
+        }
+      }
+
       function buildEventDeepLink(evt) {
         const url = new URL(window.location.origin + window.location.pathname);
         if (evt && evt.id != null && evt.id !== '') {
@@ -1460,7 +1528,37 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         state.pushSupported = true;
         try {
           const reg = await navigator.serviceWorker.register('./sw.js');
-          const sub = await reg.pushManager.getSubscription();
+          let sub = await reg.pushManager.getSubscription();
+
+          // Falls ein bestehendes Abo noch mit einem alten/falschen VAPID-Key erstellt wurde, automatisch erneuern
+          if (sub && VAPID_PUBLIC_KEY !== DEFAULT_EXAMPLE_VAPID_KEY && !isSameApplicationServerKey(sub, VAPID_PUBLIC_KEY)) {
+            if (supabaseClient) {
+              await supabaseClient.from(PUSH_TABLE_NAME).delete().eq('endpoint', sub.endpoint);
+            }
+            await sub.unsubscribe();
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+            });
+          }
+
+          // Bestehendes Abo IMMER mit Supabase synchronisieren (verhindert "Push aktiv" ohne Datenbank-Eintrag)
+          if (sub && supabaseClient) {
+            const subJson = sub.toJSON();
+            const { error: syncErr } = await supabaseClient.from(PUSH_TABLE_NAME).upsert(
+              {
+                endpoint: subJson.endpoint,
+                p256dh: subJson.keys?.p256dh || '',
+                auth: subJson.keys?.auth || '',
+                user_agent: navigator.userAgent.slice(0, 200)
+              },
+              { onConflict: 'endpoint' }
+            );
+            if (syncErr) {
+              console.warn('Push-Abo Synchronisierung fehlgeschlagen:', syncErr);
+            }
+          }
+
           state.pushSubscribed = Boolean(sub);
         } catch (err) {
           console.warn('Service Worker Registrierung übersprungen:', err);
@@ -1468,9 +1566,35 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         renderPushButton();
       }
 
+      async function unsubscribeCurrentDevice() {
+        els.pushToggleBtn.disabled = true;
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          const existingSub = await reg.pushManager.getSubscription();
+          if (existingSub) {
+            if (supabaseClient) {
+              await supabaseClient.from(PUSH_TABLE_NAME).delete().eq('endpoint', existingSub.endpoint);
+            }
+            await existingSub.unsubscribe();
+          }
+          state.pushSubscribed = false;
+          renderPushButton();
+          showToast('Handy-Benachrichtigungen deaktiviert');
+        } catch (err) {
+          console.error('Push-Abmeldung fehlgeschlagen:', err);
+          showToast('Deaktivieren fehlgeschlagen');
+        } finally {
+          els.pushToggleBtn.disabled = false;
+        }
+      }
+
       async function togglePushSubscription() {
         if (!isServiceWorkerSupported()) {
           showToast('Push wird in der Vorschau nicht unterstützt – bitte auf der Website nutzen.');
+          return;
+        }
+        if (VAPID_PUBLIC_KEY === DEFAULT_EXAMPLE_VAPID_KEY) {
+          showToast('Bitte zuerst deinen eigenen VAPID_PUBLIC_KEY in der index.html eintragen!');
           return;
         }
         if (!supabaseClient) {
@@ -1484,11 +1608,13 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
           const existingSub = await reg.pushManager.getSubscription();
 
           if (existingSub) {
-            await supabaseClient.from(PUSH_TABLE_NAME).delete().eq('endpoint', existingSub.endpoint);
-            await existingSub.unsubscribe();
-            state.pushSubscribed = false;
-            renderPushButton();
-            showToast('Handy-Benachrichtigungen deaktiviert');
+            els.pushToggleBtn.disabled = false;
+            openConfirmModal(
+              'Benachrichtigungen deaktivieren?',
+              'Handy-Benachrichtigungen sind auf diesem Gerät bereits aktiv. Möchtest du sie wirklich ausschalten?',
+              'Deaktivieren',
+              unsubscribeCurrentDevice
+            );
             return;
           }
 
@@ -1523,7 +1649,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
 
           state.pushSubscribed = true;
           renderPushButton();
-          showToast('🔔 Handy-Benachrichtigungen aktiviert!');
+          showToast('🔔 Handy-Benachrichtigungen auf diesem Gerät aktiviert!');
         } catch (err) {
           console.error('Push-Abo-Fehler:', err);
           showToast('Push-Aktivierung fehlgeschlagen: ' + (err?.message || 'Bitte prüfen'));
@@ -1580,11 +1706,57 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
             'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/60 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs sm:text-sm font-bold transition-all shrink-0';
           els.pushToggleIcon.textContent = '🔔';
           els.pushToggleLabel.textContent = 'Push aktiv';
+          if (els.pushPromoBanner) els.pushPromoBanner.classList.add('hidden');
         } else {
           els.pushToggleBtn.className =
             'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border theme-btn-neutral text-xs sm:text-sm font-semibold transition-all shrink-0';
           els.pushToggleIcon.textContent = '🔕';
           els.pushToggleLabel.textContent = 'Push';
+
+          if (els.pushPromoBanner) {
+            let dismissed = false;
+            try {
+              dismissed = localStorage.getItem(PUSH_PROMO_DISMISSED_KEY) === '1';
+            } catch (_err) {
+              dismissed = false;
+            }
+            const permBlocked = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+            const shouldShowPromo = state.pushSupported && !dismissed && !permBlocked;
+            els.pushPromoBanner.classList.toggle('hidden', !shouldShowPromo);
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         VEREINSKALENDER TEILEN (WHATSAPP / SYSTEM-SHARE / ZWISCHENABLAGE)
+         ---------------------------------------------------------------------- */
+      async function shareClubCalendar() {
+        const cleanUrl = window.location.origin + window.location.pathname;
+        const shareText =
+          `🎯 Dartverein Kirchschlag – Vereinskalender\n` +
+          `Alle Ligaspiele, Turniere, Ergebnisse & Termine im Dartraum auf einen Blick:\n${cleanUrl}\n\n` +
+          `📲 Tipp als App am Handy:\n` +
+          `• Android (Chrome): Menü (⋮) → „Zum Startbildschirm hinzufügen“ & oben auf 🔔 Push tippen.\n` +
+          `• iPhone (Safari): Teilen (↑) → „Zum Home-Bildschirm“, dort öffnen & auf 🔔 Push tippen.`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'Dartverein Kirchschlag – Vereinskalender',
+              text: shareText,
+              url: cleanUrl
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          await navigator.clipboard.writeText(shareText);
+          showToast('📋 Einladungstext inkl. Link kopiert – jetzt in WhatsApp einfügen!');
+        } catch (_err) {
+          showToast('Link: ' + cleanUrl);
         }
       }
 
@@ -1909,6 +2081,9 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         pushToggleBtn: document.getElementById('pushToggleBtn'),
         pushToggleIcon: document.getElementById('pushToggleIcon'),
         pushToggleLabel: document.getElementById('pushToggleLabel'),
+        pushPromoBanner: document.getElementById('pushPromoBanner'),
+        pushPromoEnableBtn: document.getElementById('pushPromoEnableBtn'),
+        pushPromoDismissBtn: document.getElementById('pushPromoDismissBtn'),
         themeToggleBtn: document.getElementById('themeToggleBtn'),
         themeToggleIcon: document.getElementById('themeToggleIcon'),
         themeToggleLabel: document.getElementById('themeToggleLabel'),
@@ -1927,6 +2102,7 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
         nextBirthdayCountdown: document.getElementById('nextBirthdayCountdown'),
         calendarFilterSection: document.getElementById('calendarFilterSection'),
         realtimeStatusBadge: document.getElementById('realtimeStatusBadge'),
+        shareAppBtn: document.getElementById('shareAppBtn'),
 
         categoryFilterBar: document.getElementById('categoryFilterBar'),
         teamFilterBar: document.getElementById('teamFilterBar'),
@@ -3434,6 +3610,20 @@ create policy "Kapitäne dürfen Spielberichte löschen" on storage.objects for 
       });
 
       els.pushToggleBtn.addEventListener('click', togglePushSubscription);
+      if (els.pushPromoEnableBtn) {
+        els.pushPromoEnableBtn.addEventListener('click', togglePushSubscription);
+      }
+      if (els.pushPromoDismissBtn) {
+        els.pushPromoDismissBtn.addEventListener('click', () => {
+          try {
+            localStorage.setItem(PUSH_PROMO_DISMISSED_KEY, '1');
+          } catch (_err) {
+            // Ignorieren
+          }
+          els.pushPromoBanner.classList.add('hidden');
+        });
+      }
+      els.shareAppBtn.addEventListener('click', shareClubCalendar);
 
       els.viewListBtn.addEventListener('click', () => {
         state.view = 'list';
