@@ -1742,9 +1742,57 @@
         `;
         els.detailModalFooter.innerHTML = `
           <button type="button" data-close-modal="detailModal" class="px-4 py-2 rounded-xl border theme-btn-neutral text-xs sm:text-sm font-bold">Schließen</button>
+          ${state.captainMode ? `
+            <div class="flex items-center gap-2">
+              <button type="button" id="detailEditEventBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 text-xs sm:text-sm font-bold">Bearbeiten</button>
+              <button type="button" id="detailDeleteEventBtn" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold">Löschen</button>
+            </div>
+          ` : ''}
         `;
+
+        if (state.captainMode) {
+          const editBtn = document.getElementById('detailEditEventBtn');
+          const delBtn = document.getElementById('detailDeleteEventBtn');
+          if (editBtn) {
+            editBtn.addEventListener('click', () => {
+              closeModal(els.detailModal);
+              openEventForm(evt);
+            });
+          }
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              closeModal(els.detailModal);
+              requestDeleteEvent(evt);
+            });
+          }
+        }
+
         openModal(els.detailModal);
       }
+
+      function requestDeleteEvent(evt) {
+        els.confirmModalTitle.textContent = 'Termin löschen?';
+        els.confirmModalMessage.innerHTML = `Möchtest du den Termin <strong class="theme-text">„${escapeHtml(getEventPlainTitle(evt))}“</strong> wirklich löschen?`;
+        els.confirmModalActionBtn.textContent = 'Ja, löschen';
+        state.confirmCallback = async () => {
+          try {
+            const { error } = await supabaseClient.from(TABLE_NAME).delete().eq('id', evt.id);
+            if (error) throw error;
+            showToast('Termin gelöscht');
+            await loadSupabaseData();
+          } catch (err) {
+            showToast('Löschen fehlgeschlagen: ' + (err?.message || 'Berechtigung prüfen'));
+          }
+        };
+        openModal(els.confirmModal);
+      }
+
+      els.confirmModalActionBtn.addEventListener('click', () => {
+        const fn = state.confirmCallback;
+        state.confirmCallback = null;
+        closeModal(els.confirmModal);
+        if (typeof fn === 'function') fn();
+      });
 
       // Event Listeners
       els.themeToggleBtn.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
@@ -1801,6 +1849,23 @@
 
       function onEventListClick(e) {
         if (e.target.closest('[data-bsdv-live-link]') || e.target.closest('[data-open-lightbox]')) return;
+
+        const editBtn = e.target.closest('[data-edit-event]');
+        if (editBtn) {
+          e.stopPropagation();
+          const evt = state.events.find((x) => String(x.id) === editBtn.dataset.editEvent);
+          if (evt) openEventForm(evt);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-event]');
+        if (delBtn) {
+          e.stopPropagation();
+          const evt = state.events.find((x) => String(x.id) === delBtn.dataset.deleteEvent);
+          if (evt) requestDeleteEvent(evt);
+          return;
+        }
+
         const card = e.target.closest('[data-open-event]');
         if (card) {
           const evt = state.events.find((x) => String(x.id) === card.dataset.openEvent);
