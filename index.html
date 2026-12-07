@@ -1829,8 +1829,347 @@
       els.memberTeamFilterSelect.addEventListener('change', () => { state.memberTeamFilter = els.memberTeamFilterSelect.value; renderMembersView(); });
 
       els.captainModeBtn.addEventListener('click', () => {
+        if (state.captainMode && supabaseClient) {
+          supabaseClient.auth.signOut().then(() => {
+            state.captainMode = false;
+            state.captainUser = null;
+            renderAll();
+            showToast('Kapitäns-Modus abgemeldet');
+          });
+          return;
+        }
         els.loginErrorBox.classList.add('hidden');
+        els.loginPasswordInput.value = '';
         openModal(els.loginModal);
+        setTimeout(() => els.loginEmailInput.focus(), 50);
+      });
+
+      els.logoutCaptainBtn.addEventListener('click', async () => {
+        if (!supabaseClient) return;
+        await supabaseClient.auth.signOut();
+        state.captainMode = false;
+        state.captainUser = null;
+        renderAll();
+        showToast('Kapitäns-Modus abgemeldet');
+      });
+
+      function normalizeLoginId(raw) {
+        const clean = String(raw || '').trim().toLowerCase();
+        if (!clean) return '';
+        return clean.includes('@') ? clean : `${clean}${USERNAME_DOMAIN}`;
+      }
+
+      els.loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient) {
+          els.loginErrorBox.textContent = 'Supabase-Client nicht verfügbar.';
+          els.loginErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        const rawId = els.loginEmailInput.value.trim();
+        const password = els.loginPasswordInput.value;
+        if (!rawId || !password) {
+          els.loginErrorBox.textContent = 'Bitte Benutzername und Passwort eingeben.';
+          els.loginErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        const email = normalizeLoginId(rawId);
+        els.loginErrorBox.classList.add('hidden');
+        els.loginSubmitBtn.disabled = true;
+        els.loginSubmitBtn.textContent = 'Anmelden …';
+
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          state.captainMode = true;
+          state.captainUser = data.user;
+          closeModal(els.loginModal);
+          renderAll();
+          showToast('Erfolgreich als Kapitän angemeldet');
+        } catch (err) {
+          const msg = String(err?.message || '').toLowerCase();
+          if (msg.includes('email not confirmed')) {
+            els.loginErrorBox.textContent =
+              'Zugang in Supabase noch nicht bestätigt („Auto Confirm User“ aktivieren).';
+          } else if (!rawId.includes('@')) {
+            els.loginErrorBox.innerHTML =
+              `Anmeldung fehlgeschlagen. Prüfe Passwort und ob der User als <strong>${escapeHtml(email)}</strong> angelegt ist.`;
+          } else {
+            els.loginErrorBox.textContent =
+              'Anmeldung fehlgeschlagen. Bitte Benutzername/E-Mail und Passwort prüfen.';
+          }
+          els.loginErrorBox.classList.remove('hidden');
+          els.loginPasswordInput.select();
+        } finally {
+          els.loginSubmitBtn.disabled = false;
+          els.loginSubmitBtn.textContent = 'Anmelden';
+        }
+      });
+
+      function syncEventFormFields() {
+        const league = isLeagueCategory(els.categoryInput.value);
+        els.opponentFieldWrap.classList.toggle('hidden', !league);
+        els.titleFieldWrap.classList.toggle('hidden', league);
+        if (els.inDartraumCheckbox.checked) {
+          els.locationInput.value = DARTRAUM_NAME;
+          els.locationInput.disabled = true;
+        } else {
+          els.locationInput.disabled = false;
+          if (els.locationInput.value === DARTRAUM_NAME) els.locationInput.value = '';
+        }
+      }
+
+      els.categoryInput.addEventListener('change', syncEventFormFields);
+      els.inDartraumCheckbox.addEventListener('change', syncEventFormFields);
+
+      function openEventForm(evt, defaultDate) {
+        els.formErrorBox.classList.add('hidden');
+        els.overlapWarningBox.classList.add('hidden');
+        if (evt) {
+          els.formModalTitle.textContent = 'Termin bearbeiten';
+          els.eventIdInput.value = evt.id;
+          els.categoryInput.value = evt.category;
+          els.teamInput.value = evt.team || '';
+          els.homeAwayInput.value = evt.homeAway || '';
+          els.opponentInput.value = evt.opponent || '';
+          els.titleInput.value = evt.title || '';
+          els.dateInput.value = evt.date;
+          els.startTimeInput.value = evt.startTime;
+          els.inDartraumCheckbox.checked = Boolean(evt.inDartraum);
+          els.locationInput.value = evt.location || DARTRAUM_NAME;
+          const sc = parseScore(evt.score);
+          els.scoreOwnInput.value = sc ? String(sc.own) : '';
+          els.scoreOppInput.value = sc ? String(sc.opp) : '';
+          els.notesInput.value = evt.notes || '';
+          state.currentReportUrl = evt.reportImageUrl || '';
+        } else {
+          els.formModalTitle.textContent = 'Neuer Termin';
+          els.eventIdInput.value = '';
+          els.categoryInput.value = 'NDSO Ligamatch';
+          els.teamInput.value = '';
+          els.homeAwayInput.value = '';
+          els.opponentInput.value = '';
+          els.titleInput.value = '';
+          els.dateInput.value = defaultDate || todayISO;
+          els.startTimeInput.value = '19:00';
+          els.inDartraumCheckbox.checked = true;
+          els.locationInput.value = DARTRAUM_NAME;
+          els.scoreOwnInput.value = '';
+          els.scoreOppInput.value = '';
+          els.notesInput.value = '';
+          state.currentReportUrl = '';
+        }
+        state.pendingReportFile = null;
+        state.removeCurrentReportImage = false;
+        els.reportImageInput.value = '';
+        if (state.currentReportUrl) {
+          els.reportImagePreview.src = state.currentReportUrl;
+          els.reportImageStatusText.textContent = 'Spielbericht gespeichert';
+          els.reportImagePreviewWrap.classList.remove('hidden');
+          els.removeReportImageBtn.classList.remove('hidden');
+        } else {
+          els.reportImagePreviewWrap.classList.add('hidden');
+          els.removeReportImageBtn.classList.add('hidden');
+        }
+        syncEventFormFields();
+        openModal(els.formModal);
+      }
+
+      els.newEventBtn.addEventListener('click', () => openEventForm(null));
+      els.addEventOnDayBtn.addEventListener('click', () => openEventForm(null, state.selectedDate));
+
+      els.reportImageInput.addEventListener('change', () => {
+        const file = els.reportImageInput.files && els.reportImageInput.files[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        if (state.previewObjectUrl) URL.revokeObjectURL(state.previewObjectUrl);
+        state.pendingReportFile = file;
+        state.removeCurrentReportImage = false;
+        state.previewObjectUrl = URL.createObjectURL(file);
+        els.reportImagePreview.src = state.previewObjectUrl;
+        els.reportImageStatusText.textContent = `Neues Foto: ${file.name}`;
+        els.reportImagePreviewWrap.classList.remove('hidden');
+        els.removeReportImageBtn.classList.remove('hidden');
+      });
+
+      els.removeReportImageBtn.addEventListener('click', () => {
+        state.pendingReportFile = null;
+        state.removeCurrentReportImage = true;
+        els.reportImageInput.value = '';
+        els.reportImagePreviewWrap.classList.add('hidden');
+        els.removeReportImageBtn.classList.add('hidden');
+      });
+
+      async function uploadCompressedReport(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden.'));
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Ungültiges Bild.'));
+            img.onload = () => {
+              const maxDim = 1600;
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+                else { width = Math.round((width * maxDim) / height); height = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+              canvas.toBlob(async (blob) => {
+                if (!blob) return reject(new Error('Komprimierung fehlgeschlagen.'));
+                const path = `bericht-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+                const { error } = await supabaseClient.storage.from(REPORT_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+                if (error) return reject(error);
+                const { data } = supabaseClient.storage.from(REPORT_BUCKET).getPublicUrl(path);
+                resolve(data.publicUrl);
+              }, 'image/jpeg', 0.82);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      els.eventForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient || !state.captainMode) return;
+
+        const category = els.categoryInput.value;
+        const league = isLeagueCategory(category);
+        const opponent = league ? els.opponentInput.value.trim() : '';
+        const title = league ? (opponent ? `GEGNER: ${opponent}` : '') : els.titleInput.value.trim();
+        const date = els.dateInput.value;
+        const startTime = els.startTimeInput.value;
+        const inDartraum = els.inDartraumCheckbox.checked;
+        const location = inDartraum ? DARTRAUM_NAME : els.locationInput.value.trim();
+        const own = els.scoreOwnInput.value.trim();
+        const opp = els.scoreOppInput.value.trim();
+
+        if ((league && !opponent) || (!league && !title) || !date || !startTime || (!inDartraum && !location)) {
+          els.formErrorBox.textContent = 'Bitte alle Pflichtfelder (*) ausfüllen.';
+          els.formErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        els.formErrorBox.classList.add('hidden');
+        els.eventSubmitBtn.disabled = true;
+        els.eventSubmitBtn.textContent = 'Speichert …';
+
+        try {
+          let reportUrl = state.removeCurrentReportImage ? '' : state.currentReportUrl;
+          if (state.pendingReportFile) {
+            reportUrl = await uploadCompressedReport(state.pendingReportFile);
+          }
+
+          const rowPayload = {
+            title,
+            category,
+            team: els.teamInput.value || null,
+            home_away: els.homeAwayInput.value || null,
+            opponent: opponent || null,
+            match_date: date,
+            start_time: startTime,
+            is_dartraum: inDartraum,
+            location,
+            notes: els.notesInput.value.trim() || null,
+            spielbericht_url: reportUrl || null,
+            ergebnis: (own !== '' && opp !== '') ? `${Number(own)}:${Number(opp)}` : null
+          };
+
+          const existingId = els.eventIdInput.value;
+          if (existingId) {
+            const { error } = await supabaseClient.from(TABLE_NAME).update(rowPayload).eq('id', existingId);
+            if (error) throw error;
+            showToast('Termin aktualisiert');
+          } else {
+            const { error } = await supabaseClient.from(TABLE_NAME).insert([rowPayload]);
+            if (error) throw error;
+            showToast('Neuer Termin gespeichert');
+          }
+
+          closeModal(els.formModal);
+          await loadSupabaseData();
+        } catch (err) {
+          els.formErrorBox.textContent = 'Speichern fehlgeschlagen: ' + (err?.message || 'Berechtigung prüfen');
+          els.formErrorBox.classList.remove('hidden');
+        } finally {
+          els.eventSubmitBtn.disabled = false;
+          els.eventSubmitBtn.textContent = 'Termin speichern';
+        }
+      });
+
+      function openMemberForm(member) {
+        els.memberFormErrorBox.classList.add('hidden');
+        els.memberIdInput.value = member ? member.id : '';
+        els.memberNameInput.value = member ? member.name : '';
+        els.memberLocationInput.value = member ? (member.ort || '') : '';
+        els.memberBirthdateInput.value = member ? (member.geburtsdatum || '') : '';
+        const selectedFns = new Set(member ? (member.functions || []) : []);
+        els.memberFunctionsCheckboxGroup.innerHTML = MEMBER_FUNCTIONS.map((fn) => `
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border theme-border-strong theme-surface cursor-pointer text-xs sm:text-sm font-bold theme-text">
+            <input type="checkbox" name="fnOpt" value="${escapeHtml(fn)}" ${selectedFns.has(fn) ? 'checked' : ''} class="w-4 h-4 rounded text-violet-600" />
+            <span>${escapeHtml(fn)}</span>
+          </label>
+        `).join('');
+        const selectedTeams = new Set(member ? (member.teams || []) : []);
+        els.memberTeamsCheckboxGroup.innerHTML = TEAM_GROUPS.map((g) => `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold theme-text-muted">${escapeHtml(g.label)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${g.teams.map((t) => `
+                <label class="flex items-center gap-2 px-3 py-2 rounded-xl border theme-border-strong theme-surface cursor-pointer text-xs sm:text-sm font-bold theme-text">
+                  <input type="checkbox" name="tmOpt" value="${escapeHtml(t)}" ${selectedTeams.has(t) ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600" />
+                  <span>${escapeHtml(formatTeamDisplayName(t))}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+        openModal(els.memberFormModal);
+      }
+
+      els.newMemberBtn.addEventListener('click', () => openMemberForm(null));
+      els.bannerNewMemberBtn.addEventListener('click', () => openMemberForm(null));
+
+      els.memberForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient || !state.captainMode) return;
+        const name = els.memberNameInput.value.trim();
+        if (!name) {
+          els.memberFormErrorBox.textContent = 'Bitte gib einen Namen ein.';
+          els.memberFormErrorBox.classList.remove('hidden');
+          return;
+        }
+        const fns = Array.from(els.memberFunctionsCheckboxGroup.querySelectorAll('input[name="fnOpt"]:checked')).map((i) => i.value);
+        const tms = Array.from(els.memberTeamsCheckboxGroup.querySelectorAll('input[name="tmOpt"]:checked')).map((i) => i.value);
+        const payload = {
+          name,
+          funktion: fns.length ? fns.join(', ') : null,
+          mannschaft: tms.length ? tms.join(', ') : null,
+          ort: els.memberLocationInput.value.trim() || null,
+          geburtsdatum: els.memberBirthdateInput.value || null
+        };
+        try {
+          const id = els.memberIdInput.value;
+          if (id) {
+            const { error } = await supabaseClient.from(MEMBERS_TABLE_NAME).update(payload).eq('id', id);
+            if (error) throw error;
+            showToast('Mitglied aktualisiert');
+          } else {
+            const { error } = await supabaseClient.from(MEMBERS_TABLE_NAME).insert([payload]);
+            if (error) throw error;
+            showToast('Mitglied gespeichert');
+          }
+          closeModal(els.memberFormModal);
+          await loadSupabaseData();
+        } catch (err) {
+          els.memberFormErrorBox.textContent = 'Speichern fehlgeschlagen: ' + (err?.message || 'Berechtigung prüfen');
+          els.memberFormErrorBox.classList.remove('hidden');
+        }
       });
 
       document.querySelectorAll('[data-close-modal]').forEach((btn) => {
@@ -1859,6 +2198,14 @@
       async function loadSupabaseData() {
         if (!supabaseClient) return;
         try {
+          const { data: sessionData } = await supabaseClient.auth.getSession();
+          state.captainMode = Boolean(sessionData?.session?.user);
+          state.captainUser = sessionData?.session?.user || null;
+          els.captainBanner.classList.toggle('hidden', !state.captainMode);
+          els.addEventOnDayBtn.classList.toggle('hidden', !state.captainMode);
+          els.newMemberBtn.classList.toggle('hidden', !state.captainMode);
+          els.captainBtnLabel.textContent = state.captainMode ? 'Kapitän aktiv' : 'Kapitäns-Login';
+
           const [evRes, memRes] = await Promise.all([
             supabaseClient.from(TABLE_NAME).select('*').order('match_date', { ascending: true }).order('start_time', { ascending: true }),
             supabaseClient.from(MEMBERS_TABLE_NAME).select('*').order('name', { ascending: true })
@@ -1884,6 +2231,7 @@
             state.members = memRes.data.map((row) => ({
               id: row.id,
               name: row.name || '',
+              functions: row.funktion ? String(row.funktion).split(',').map((s) => s.trim()).filter(Boolean) : [],
               teams: row.mannschaft ? String(row.mannschaft).split(',').map((s) => s.trim()).filter(Boolean) : [],
               ort: row.ort || '',
               geburtsdatum: row.geburtsdatum || ''
